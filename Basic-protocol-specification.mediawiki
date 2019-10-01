@@ -1,68 +1,65 @@
-Der EddyCus-Bus ist insbesondere geeignet um Sensoren, kleinere Aktoren wie Servos und Stellmotoren, ansonsten aber auch jedes andere kompatible Gerät anzusteuern. 
+The TURAG-FeldBus is particularly suitable for controlling sensors, smaller actuators such as servos and servo motors, but otherwise also any other compatible device.
 
-Neben den elektrischen Spezifikationen definiert es ein Basis-Protokoll, welches gewährleistet, dass kompatible Geräte gemeinsam an einem Bus betrieben werden können. Es ist sehr ähnlich zu [https://de.wikipedia.org/wiki/Modbus#RTU-Modus Modbus RTU]. Auf Grundlage des Basis-Protokolls können Anwendungs-Protokolle definiert werden, sodass über einen gemeinsamen Bus verschiedenste Geräteklassen gesteuert werden können.
+In addition to electrical specifications, it defines a basic protocol that ensures that compatible devices can operate together on a single bus. It's very similar to [https://en.wikipedia.org/wiki/Modbus#RTU-mod Modbus RTU]. Based on the basic protocol, application protocols can be defined so that a wide variety of device classes can be controlled via a common bus.
 
-Der Fokus des Protokolls liegt auf eher einfachen Geräten, die mit einem simplen, [[#Zustandslosigkeit von Anwendungsprotokollen|zustandslosen]] Protokoll auskommen und deren Kommunikationsbedarf gering bis mittelgroß ist. Die Firmware dieser Geräte kann üblicherweise auch [[#Externe Programmierung von Slaves über den Bus|über einen Bootloader aktualisiert]] werden.
+The focus of the protocol is on rather simple devices that can do with a simple, stateless protocol and whose communication needs are small to medium in size. The firmware of these devices can usually also be updated [[#External programming of slaves via the bus | via a bootloader]].
 
-== Übersicht ==
+== Overview ==
 {| class="wikitable"
 |-
 | elektr. Grundlage|| RS-485
 |-
-| Modus            || Single-Master
+| mode || Single-Master
 |-
-| Anzahl Geräte || max. 127 (32767) Slaves, genau 1 Master 
+| number of devices || max. 127 (32767) Slaves, genau 1 Master 
 |-
-| max. Paketgröße|| variabel              
+| max. packet size || variabel              
 |-
-| Baudrate || variabel 
+| baud rate || variabel 
 |-
-| Byte-Reihenfolge|| [http://de.wikipedia.org/wiki/Byte-Reihenfolge Little-Endian]
+| byte order || [https://en.wikipedia.org/wiki/Endianness Little-Endian]
 |}
 
-Hinweise zu elektrischen Details von RS485 finden sich [[030_elektronik:bussysteme:rs485bus|hier]].
+Notes on electrical details of RS485 can be found [[030_electronics: bus systems: rs485bus | here]].
 
-Eine Übersicht über die möglichen Steckverbinder (und deren Belegungen) findet man [[030_elektronik:steckverbinder#RS485|hier]].
+== Electrical specification ==
+The TURAG-Feldbus bus uses the [http://en.wikipedia.org/wiki/RS485 RS485] standard for data transmission, which allows the construction of a differential bus.
 
-== Elektrische Definition ==
-Der EddyCus-Bus nutzt zur Datenübertragung den [http://de.wikipedia.org/wiki/RS485 RS485]-Standard, der den Aufbau eines differentiellen Buses erlaubt.
+The signal coding is based on the possibilities of [http://en.wikipedia.org/wiki/UART UART]:
+* The data transfer takes place in frames.
+* A frame consists of a start bit, 8 data bits and a stop bit.
+* One start bit equals 0,
+* a stop bit logical 1,
+* as well as the idle state on the bus.
+* The length of a bit is determined by the baud rate set for all bus subscribers. The baud rate can vary from bus to bus, but is the same for all participants on a bus.
 
-Die Signalkodierung orientiert sich an den Möglichkeiten eines [http://de.wikipedia.org/wiki/UART UART]:
+On the bus exactly one master and a finite number of slaves are connected.
 
-* Die Datenübertragung erfolgt in Frames.
-* Ein Frame besteht aus einem Startbit, 8 Datenbits und einem Stopbit.
-* Ein Startbit entspricht logisch 0,
-* ein Stopbit logisch 1,
-* ebenso wie der Ruhezustand auf dem Bus.
-* Die Länge eines Bits wird über die bei allen Busteilnehmern eingestellte Baudrate bestimmt. Die Baudrate kann von Bus zu Bus verschieden sein, ist aber für alle Teilnehmer an einem Bus gleich.
-
-Am Bus sind genau ein Master und endlich viele Slaves angeschlossen.
-
-== Basis-Protokoll ==
-* Slaves lauschen grundsätzlich auf dem Bus. Allein der Master ist berechtigt, Datenübertragungen zu initiieren.
-* Vor der ersten Datenübertragung ist eine gewisse Zeit abzuwarten, um das externe Programmieren der Slaves über den Bus zu ermöglichen. Details siehe unten.
-* Die Übertragung von Daten ist in Paketen organisiert, welche aus mehreren, direkt aneinander gehängten Frames bestehen. Pakete bestehen immer aus 
-** einer Adresse (1 (2) Byte),
-** beliebig vielen Datenbytes und
-** einer Prüfsumme (1 Byte) (siehe [[#Checksummen|Checksummen]]).
-* Datenbytes sind optional: das kleinste zulässige Paket besteht aus Adresse und Checksumme.
-* Für den Slave gilt ein Paket als empfangen, wenn
-# seit dem letzten abgeschlossenen Empfang eines Frames eine Zeit von 1,5 Frames ohne einen kompletten Empfang eines Folge-Frames verstrichen ist,
-# die Paketadresse der eigenen Adresse entspricht und
-# die Prüfsumme korrekt ist.
-* Für den Master gilt ein Paket als empfangen, wenn
-# die erwartete Anzahl an Bytes verfügbar ist,
-# die Prüfsumme korrekt ist und
-# eine für den Bus festgelegte maximale Antwortzeit nicht überschritten wurde.
-* Wurde mittels Bedingung 1 der Empfang eines Pakets detektiert, aber es sind Bedingung 2 oder 3 verletzt, so wird das Paket verworfen.
-* Die maximale Antwortzeit sollte mit Blick auf die Fähigkeiten der Slave-Geräte passend gewählt werden. Antwortet ein Slave nicht innerhalb der zulässigen Zeit auf eine Anfrage, so ist diese als gescheitert anzusehen.
-* Hat ein Slave ein Paket empfangen und es ist kein Broadcast-Paket, so hat er so schnell wie möglich eine Antwort zu senden. Der Master hat auf die Antwort zu warten, bevor er ein neues Paket verschickt. Muss der Slave zur Beantwortung einer Anfrage zeitaufwendige Berechnungen durchführen, so muss dies in zwei Anfragen aufgeteilt werden (erste Anfrage: Prozess beginnt, zweite Anfrage: Ergebnis wird übermittelt)
-* Alle Busteilnehmer haben den Bus nach erfolgter Versendung eines Pakets unverzüglich freizugeben.
-* Der Master muss darauf achten, dass zwischen zwei aufeinanderfolgenden Transfers in die mehr als ein Slave verwickelt ist, ein zeitlicher Mindestabstand von 1,5 Frames eingehalten wird. Dies ist der Fall, wenn
-** Slave A ein Antwortpaket schickt und der Master ein neues Paket an Slave B richtet oder wenn
-** der Master einen Broadcast versendet hat. In diesem Fall muss vor jedem neuen Paket auf die Mindestverzögerung geachtet werden. 
-* In der Praxis (implementierungsabhängig) muss der Master nach dem Versand eines Broadcasts sogar noch eine größere Zeit vor dem nächsten Transfer abwarten: die 1,5 Frames allein garantieren lediglich den korrekten Empfang. Der Slave benötigt jedoch zusätzliche Zeit zur Verarbeitung. 
-* Die Kommunikation zwischen Master und Slave soll zustandslos erfolgen. Details siehe [[#Zustandslosigkeit von Anwendungsprotokollen|unten]].
+== Basic protocol ==
+* Slaves always listen to the bus. Only the master is entitled to initiate data transfers.
+* Before the first data transfer, it is necessary to wait a certain amount of time to enable external programming of the slaves via the bus. Details see below.
+* The transmission of data is organized in packages consisting of several frames directly attached to each other. Packages always consist of
+** one address (1 (2) bytes),
+** any number of bytes of data and
+** a checksum (1 byte) (see [[# checksums | checksums]]).
+* Data bytes are optional: the smallest allowable packet consists of address and checksum.
+* For the slave, a packet is considered received if
+# since the last completed reception of a frame, a time of 1.5 frames has elapsed without a complete reception of a sequence frame,
+# the packet address matches your own address and
+# the checksum is correct.
+* For the master, a package is considered received when
+# the expected number of bytes is available,
+# the checksum is correct and
+# a maximum response time set for the bus has not been exceeded.
+* If Condition 1 detects the receipt of a packet, but condition 2 or 3 is violated, the packet is discarded.
+* The maximum response time should be appropriately selected in view of the capabilities of the slave devices. If a slave does not respond to a request within the permissible time, it must be regarded as failed.
+* If a slave has received a packet and it is not a broadcast packet, it has to send a response as soon as possible. The master has to wait for the answer before sending a new packet. If the slave has to perform time-consuming calculations to answer a request, this must be divided into two requests (first request: process begins, second request: result is transmitted)
+* All bus subscribers must release the bus immediately after sending a parcel.
+* The master must ensure that between two successive transfers in which more than one slave is involved, a minimum time interval of 1.5 frames is maintained. This is the case, if
+** Slave A sends a response packet and the master sends a new packet to slave B or if
+** The master has sent a broadcast. In this case, attention must be paid to the minimum delay before each new packet.
+* In practice (implementation-dependent), the master must wait even longer after sending a broadcast before the next transfer: the 1.5 frames alone only guarantee correct reception. However, the slave takes extra time to process.
+* The communication between master and slave should be stateless. For details, see [[#Statelessness of application protocols | below]].
 
 === Adresse ===
 Die Adresse bildet den Anfang eines jeden Paketes. Das Protokoll sieht die Verwendung von 1 oder 2 Byte als Geräteadresse vor, wodurch maximal 127 bzw. 32767 Busteilnehmer möglich sind. Die tatsächliche maximale Anzahl ist allerdings viel mehr durch die Leistungsfähigkeit der Bustreiber begrenzt.
