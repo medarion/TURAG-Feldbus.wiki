@@ -1,0 +1,296 @@
+Der EddyCus-Bus ist insbesondere geeignet um Sensoren, kleinere Aktoren wie Servos und Stellmotoren, ansonsten aber auch jedes andere kompatible Gerät anzusteuern. 
+
+Neben den elektrischen Spezifikationen definiert es ein Basis-Protokoll, welches gewährleistet, dass kompatible Geräte gemeinsam an einem Bus betrieben werden können. Es ist sehr ähnlich zu [https://de.wikipedia.org/wiki/Modbus#RTU-Modus Modbus RTU]. Auf Grundlage des Basis-Protokolls können Anwendungs-Protokolle definiert werden, sodass über einen gemeinsamen Bus verschiedenste Geräteklassen gesteuert werden können.
+
+Der Fokus des Protokolls liegt auf eher einfachen Geräten, die mit einem simplen, [[#Zustandslosigkeit von Anwendungsprotokollen|zustandslosen]] Protokoll auskommen und deren Kommunikationsbedarf gering bis mittelgroß ist. Die Firmware dieser Geräte kann üblicherweise auch [[#Externe Programmierung von Slaves über den Bus|über einen Bootloader aktualisiert]] werden.
+
+== Übersicht ==
+{| class="wikitable"
+|-
+| elektr. Grundlage|| RS-485
+|-
+| Modus            || Single-Master
+|-
+| Anzahl Geräte || max. 127 (32767) Slaves, genau 1 Master 
+|-
+| max. Paketgröße|| variabel              
+|-
+| Baudrate || variabel 
+|-
+| Byte-Reihenfolge|| [http://de.wikipedia.org/wiki/Byte-Reihenfolge Little-Endian]
+|}
+
+Hinweise zu elektrischen Details von RS485 finden sich [[030_elektronik:bussysteme:rs485bus|hier]].
+
+Eine Übersicht über die möglichen Steckverbinder (und deren Belegungen) findet man [[030_elektronik:steckverbinder#RS485|hier]].
+
+== Elektrische Definition ==
+Der EddyCus-Bus nutzt zur Datenübertragung den [http://de.wikipedia.org/wiki/RS485 RS485]-Standard, der den Aufbau eines differentiellen Buses erlaubt.
+
+Die Signalkodierung orientiert sich an den Möglichkeiten eines [http://de.wikipedia.org/wiki/UART UART]:
+
+* Die Datenübertragung erfolgt in Frames.
+* Ein Frame besteht aus einem Startbit, 8 Datenbits und einem Stopbit.
+* Ein Startbit entspricht logisch 0,
+* ein Stopbit logisch 1,
+* ebenso wie der Ruhezustand auf dem Bus.
+* Die Länge eines Bits wird über die bei allen Busteilnehmern eingestellte Baudrate bestimmt. Die Baudrate kann von Bus zu Bus verschieden sein, ist aber für alle Teilnehmer an einem Bus gleich.
+
+Am Bus sind genau ein Master und endlich viele Slaves angeschlossen.
+
+== Basis-Protokoll ==
+* Slaves lauschen grundsätzlich auf dem Bus. Allein der Master ist berechtigt, Datenübertragungen zu initiieren.
+* Vor der ersten Datenübertragung ist eine gewisse Zeit abzuwarten, um das externe Programmieren der Slaves über den Bus zu ermöglichen. Details siehe unten.
+* Die Übertragung von Daten ist in Paketen organisiert, welche aus mehreren, direkt aneinander gehängten Frames bestehen. Pakete bestehen immer aus 
+** einer Adresse (1 (2) Byte),
+** beliebig vielen Datenbytes und
+** einer Prüfsumme (1 Byte) (siehe [[#Checksummen|Checksummen]]).
+* Datenbytes sind optional: das kleinste zulässige Paket besteht aus Adresse und Checksumme.
+* Für den Slave gilt ein Paket als empfangen, wenn
+# seit dem letzten abgeschlossenen Empfang eines Frames eine Zeit von 1,5 Frames ohne einen kompletten Empfang eines Folge-Frames verstrichen ist,
+# die Paketadresse der eigenen Adresse entspricht und
+# die Prüfsumme korrekt ist.
+* Für den Master gilt ein Paket als empfangen, wenn
+# die erwartete Anzahl an Bytes verfügbar ist,
+# die Prüfsumme korrekt ist und
+# eine für den Bus festgelegte maximale Antwortzeit nicht überschritten wurde.
+* Wurde mittels Bedingung 1 der Empfang eines Pakets detektiert, aber es sind Bedingung 2 oder 3 verletzt, so wird das Paket verworfen.
+* Die maximale Antwortzeit sollte mit Blick auf die Fähigkeiten der Slave-Geräte passend gewählt werden. Antwortet ein Slave nicht innerhalb der zulässigen Zeit auf eine Anfrage, so ist diese als gescheitert anzusehen.
+* Hat ein Slave ein Paket empfangen und es ist kein Broadcast-Paket, so hat er so schnell wie möglich eine Antwort zu senden. Der Master hat auf die Antwort zu warten, bevor er ein neues Paket verschickt. Muss der Slave zur Beantwortung einer Anfrage zeitaufwendige Berechnungen durchführen, so muss dies in zwei Anfragen aufgeteilt werden (erste Anfrage: Prozess beginnt, zweite Anfrage: Ergebnis wird übermittelt)
+* Alle Busteilnehmer haben den Bus nach erfolgter Versendung eines Pakets unverzüglich freizugeben.
+* Der Master muss darauf achten, dass zwischen zwei aufeinanderfolgenden Transfers in die mehr als ein Slave verwickelt ist, ein zeitlicher Mindestabstand von 1,5 Frames eingehalten wird. Dies ist der Fall, wenn
+** Slave A ein Antwortpaket schickt und der Master ein neues Paket an Slave B richtet oder wenn
+** der Master einen Broadcast versendet hat. In diesem Fall muss vor jedem neuen Paket auf die Mindestverzögerung geachtet werden. 
+* In der Praxis (implementierungsabhängig) muss der Master nach dem Versand eines Broadcasts sogar noch eine größere Zeit vor dem nächsten Transfer abwarten: die 1,5 Frames allein garantieren lediglich den korrekten Empfang. Der Slave benötigt jedoch zusätzliche Zeit zur Verarbeitung. 
+* Die Kommunikation zwischen Master und Slave soll zustandslos erfolgen. Details siehe [[#Zustandslosigkeit von Anwendungsprotokollen|unten]].
+
+=== Adresse ===
+Die Adresse bildet den Anfang eines jeden Paketes. Das Protokoll sieht die Verwendung von 1 oder 2 Byte als Geräteadresse vor, wodurch maximal 127 bzw. 32767 Busteilnehmer möglich sind. Die tatsächliche maximale Anzahl ist allerdings viel mehr durch die Leistungsfähigkeit der Bustreiber begrenzt.
+
+Alle Geräte im Bus müssen über eine Adresse gleicher Länge verfügen.
+
+Wird eine Adresse mit 2 Byte Länge verwendet, so steht an Position 0 des Paketes das low-Byte und an Position 1 das high-Byte der Adresse (Little Endian).
+
+=== Checksummen ===
+* Ein Slave kann eine der in der unten stehenden Tabelle enthaltenen Prüfsummen verwenden (die Liste kann erweitert werden; siehe [[Checksummen]]). Die Prüfsumme ist immer 1 Byte lang.
+* In Produktivsystemen sollte der Master die verwendete Prüfsumme kennen, statt diese im Betrieb herausfinden zu müssen.
+* Zu Diagnosezwecken kann die verwendete Prüfsumme herausgefunden werden, indem an den Slave Ping-Pakete(Paket ohne Daten) gesendet werden, bis dieser mit einer lesbaren Antwort antwortet. Zur Verifizierung des Ergebnisses kann der [[#Device-Info|Deviceinfo-Befehl]] benutzt werden.
+
+Unterstützte Prüfsummen-Algorithmen:
+{| class="wikitable"
+|-
+! ID !! Länge !! Prüfsumme 
+|-
+| 0x00 || 1 Byte || XOR-basierte Prüfsumme (unsicher, Einsatz nur während Debugging empfohlen)
+|-
+| 0x01 || 1 Byte || CRC-8 I-Code 
+|}
+
+Obwohl es grundsätzlich möglich ist, dass Slaves verschiedene Checksummen verwenden, ist es aus praktischen Gründen vorzuziehen, dass alle Geräte die gleiche Checksumme benutzen. Dies wird zu einer Notwendigkeit, wenn Broadcasts zum Einsatz kommen.
+
+=== Geräte-Adressen ===
+{| class="wikitable"
+|-
+!colspan="2"|Adresslänge !! rowspan="2"|
+|-
+!  1-Byte !! 2-byte 
+|-
+| 0x00             || 0x00 0x00 || Broadcast an alle Slaves                      
+|-
+| 0x01 ... 0x7F  || 0x00 0x01 ... 0x7F 0xFF || gültige Slave-Adressen                       
+|-
+| 0x80             || 0x80 0x00 || ungültig                                       
+|-
+| 0x81 ... 0xFF  || 0x80 0x01 ... 0xFF 0xFF || Master-Adressen mit eincodiertem Absender  
+|}
+
+=== Ablauf einer Standard-Datenübertragung ===
+Der Master sendet ein Paket folgenden Inhalts auf den Bus:
+{| class="wikitable"
+|-
+| Adresse des Slaves  || 1 (2) Byte  
+|-
+| Daten (optional)             || n Bytes  
+|-
+| Prüfsumme           || 1 Byte  
+|}
+ 
+Der adressierte Slave antwortet mit einem Paket:
+{| class="wikitable"
+|-
+| Adresse des Slaves + 0x80 (0x8000) || 1 (2) Byte   
+|-
+| Daten (optional)            ||  n Bytes  
+|-
+| Prüfsumme           || 1 Byte   
+|}
+
+=== Reservierte Pakete ===
+Hier spezifizierte Pakete müssen von allen Geräten unterstützt werden, sofern sie eine Bedeutung haben (also in der Liste nicht nur als reserviert geführt).
+
+{| class="wikitable"
+|-
+! Daten !! Bedeutung
+|-
+| - || Verfügbarkeitsanfrage ("Ping-Paket"): Der Slave antwortet mit einem leeren Paket um seine Bereitschaft anzuzeigen 
+|-
+| 0x00 || [[#Device-Info|Deviceinfo-Befehl]] 
+|-
+| 0x00 0x00 || Ausgeben des Gerätenamens (ohne '\0'-Zeichen) 
+|-
+| 0x00 0x01 || Ausgabe des Uptime-Counters (uint32_t; Wert undefiniert, falls Feature nicht verfügbar) 
+|-
+| 0x00 0x02 || Ausgabe des Versionsinfo-Strings (ohne '\0'-Zeichen) 
+|-
+| 0x00 0x03 || Ausgabe der Anzahl korrekt empfangener Pakete (uint32_t) 
+|-
+| 0x00 0x04 || Ausgabe der Anzahl von Pufferüberläufen (uint32_t) 
+|-
+| 0x00 0x05 || Ausgabe der Anzahl verlorener Pakete (uint32_t) 
+|-
+| 0x00 0x06 || Ausgabe der Anzahl von Checksummenfehlern (uint32_t) 
+|-
+| 0x00 0x07 || Ausgabe aller vier Paketanzahlen in folgender Reihenfolge: korrekte Pakete, Pufferüberläufe, verlorene Pakete, Checksummenfehler (4x uint32_t) 
+|-
+| 0x00 0x08 || Zurücksetzen aller 4 Paketanzahlen (leeres Paket als Antwort) 
+|-
+| 0x00 * || alle weiteren Pakete mit führender 0x00 sind reserviert 
+|}
+
+==== Device-Info ====
+Wird ein Paket gesendet, dessen einziges Datenbyte //0x00// enthält, gibt das Gerät einen Datensatz mit Geräteinformationen aus.
+{| class="wikitable"
+|-
+! Datenbyte-Nr. !! Bedeutung
+|-
+| 0 || Anwendungsprotokoll ID 
+|-
+| 1 || [[#Gerätetyp-IDs|Gerätetyp-ID]] 
+|-
+| 2 || Bits 0-2:	Checksummen-Typ-ID <br/> Bits 3-6:	reserviert <br/> Bit 7: Verfügbarkeit der Paketstatistiken 
+|-
+| 3-4 || Größe des Eingangspuffers 
+|-
+| 5-6 || reserviert 
+|-
+| 7 || Länge des Gerätenamens (ohne '\0'-Zeichen) 
+|-
+| 8 || Länge der Versionsinfo (ohne '\0'-Zeichen) 
+|-
+| 9-10 || Frequenz des Uptime-Counters in Hz (0 zeigt an, dass das Feature nicht verfügbar ist) 
+|}
+
+==== Uptime-Counting ====
+Es kann manchmal zu Diagnosezwecken hilfreich sein zu wissen wie lange ein Gerät bereits läuft. Daher bietet das Basis-Protokoll einen Befehl an, um einen Uptime-Counter auszulesen. Mit der Uptime-Frequenz aus der Device-Info kann die Uptime errechnet werden. Unterstützt das Gerät dieses Feature nicht, so muss die Uptime-Frequenz einen Wert von 0 enthalten.
+
+==== Paket-Statistiken ====
+Zu Diagnosezwecken können vom Slave Informationen über die Anzahl korrekt übertragener Pakete und Fehlübertragungen abgefragt werden. Um Speicher zu sparen kann dieses Feature auch deaktiviert werden. Bit 7 in Byte 2 der Device-Info zeigt an, ob das Gerät die Paketstatistiken bereitstellt oder nicht.
+
+=== Ablauf einer Broadcast-Übertragung ===
+Anwendungs-Protokolle können die Möglichkeit der Auswertung von Broadcast-Paketen vorsehen.
+
+Der Master sendet ein Paket folgenden Inhalts:
+{| class="wikitable"
+|-
+| Broadcast-Adresse = 0 || 1 (2) Byte   
+|-
+| Anwendungsprotokoll-ID  || 1 Byte 
+|-
+| Daten (optional)    || n Bytes  
+|-
+| Prüfsumme           || 1 Byte   
+|}
+
+Die Anwendungsprotokoll-ID wird mit übertragen, um mit dem Broadcast nur Geräte mit einem bestimmten Anwendungsprotokoll anzusprechen. Wird eine Anwendungsprotokoll-ID von 0 übertragen, so ist der Broadcast an alle Slaves gerichtet. Das Weglassen der Anwendungsprotokoll-ID ist veraltet und darf nicht länger verwendet werden.
+
+=== Reservierte Brodcasts ===
+Broadcast-Adresse = 0 und passende Checksumme werden in der Tabelle nicht angegeben.
+
+Hier spezifizierte Broadcasts müssen von allen Geräten unterstützt werden, sofern sie eine Bedeutung haben (also nicht nur reserviert).
+
+{| class="wikitable"
+|-
+! Anwendungsprotokoll-ID !! Daten !! Bedeutung
+|-
+| - || - || veraltet, nicht benutzen 
+|-
+| 0x00 || - || reserviert 
+|-
+| 0x00 || 0x00 || reserviert 
+|-
+| 0x00 || 0x01 || reserviert 
+|-
+| 0x00 || 0x02 || reserviert 
+|}
+
+=== Gerätetyp-IDs ===
+Der Typ eines Gerätes lässt sich über drei Hierarchie-Ebenen genau ermitteln:
+
+TURAG Feldbus-Gerät --> Anwendungs-/Geräteprotokoll --> Gerätetyp-ID
+
+Da es keinen Sinn macht, für jede mögliche Geräteausprägung ein neues Anwendungsprotokoll zu definieren, während dennoch für jeden Gerätetyp eine andere Implementierung nötig ist, gibt es die Gerätetyp-ID. Dadurch können Gerätetypen eindeutig identifiziert werden, was z.B. die automatische Auswahl der passenden Interface-Klasse durch Fabrikmethoden u.ä. ermöglicht.
+
+=== Fehlerzustände ===
+Bei der Kommunikation zwischen Master und Slaves kann es zu Fehlern kommen, die sich für beide Teilnehmer verschieden äußern.
+
+==== Master ====
+{| class="wikitable"
+|-
+| Keine Antwort || Der Slave hat innerhalb der zulässigen Antwortzeit nichts zurückgesendet. 
+|-
+| Fehlende Daten || Der Slave hat innerhalb der Antwortzeit ein zu kurzes Paket zurückgesendet. 
+|-
+| Checksummenfehler
+|-
+| Sendefehler || Im Master traten Fehler beim Versenden der Daten auf. 
+|}
+
+==== Slave ====
+{| class="wikitable"
+|-
+| Überlauf || Reicht der Puffer im Gerät nicht aus, um das komplette Paket zu speichern, so muss es verworfen werden. War das Paket tatsächlich an den Slave gerichtet, so wird dies als Überlaufsfehler gezählt. 
+|-
+| Verlorene Pakete || Dieser Fehler zeigt an, dass ein zwar bereits empfangenes, jedoch noch nicht verarbeitetes Paket verworfen werden musste, weil bereits ein neues Paket eintrifft. 
+|-
+| Checksummenfehler 
+|}
+
+Die Summe dieser drei Fehler + die Anzahl der korrekt empfangenen Pakete ergibt die Summe aller an den Slave gerichteten Pakete incl. Broadcasts.
+
+Verlorene Pakete können normalerweise nur in zwei Szenarien auftreten:
+* Direkt nach dem Versand eines Broadcasts sendet der Master ein beliebiges weiteres Paket. 
+* Ein empfangenes Paket wird nicht verarbeitet bzw. die Verarbeitung dauert so lange, dass der Master eine Überschreitung der Antwortzeit detektiert und ein neues Paket sendet. 
+
+== Anwendungs-Protokolle ==
+Anwendungsprotokolle definieren das genaue Geräteverhalten auf Basis des Basis-Protokolls. Die Befehls-Spezifikationen beziehen sich dabei, falls nicht anders angegeben, auf den Datenteil von Paketen und die Tatsache, dass Pakete mit einer Adresse beginnen und mit einer Checksumme abschließen, wird implizit vorausgesetzt.
+
+{| class="wikitable"
+|-
+! Protokoll-ID !! Name des Geräte-Protokolls 
+|-
+| 0x01 - 0x02 || reserviert
+|-
+| 0x03 || [[EddyCus-Bus-IO-Board]]
+|-
+| 0x04 || [[EddyCus-Bus-Bootloader]] 
+|-
+| 0x05 - 0x3F || reserviert
+|-
+| 0x40 || [[EddyCus-Bus-Muxer]]
+|}
+
+== Zustandslosigkeit von Anwendungsprotokollen ==
+Die Spezifikation des Basis-Protokolls verlangt, dass die Kommunikation zwischen Slave und Master [http://de.wikipedia.org/wiki/Zustandslosigkeit zustandslos] erfolgen soll. Die Entscheidung für diese Einschränkung der Designfreiheit hat mehrere Gründe:
+* Zustandsbehaftete Protokolle sind komplizierter und aufwendiger als zustandslose. Das gilt für Spezifikation und Implementierung gleichermaßen. Die Busgeräte des EddyCus-Bus sind einfache Geräte. Wenn die Geräteanforderungen ein zustandsloses Protokoll nicht zulassen, so ist das Gerät zu komplex.
+* Zustandsbehaftete Protokolle machen es schwieriger und aufwendiger, im Master mit mehreren unabhängigen Threads auf den Bus zuzugreifen.
+
+Auch wenn die Unterstützung mehrerer Threads hier als Grund genannt wird, das Protokoll einzuschränken, soll das keinesfalls einer Empfehlung gleichkommen, gleichzeitig von mehreren Threads auf den Bus zuzugreifen. Im Interesse eines möglichst einfachen Systems sollte wenn möglich nur ein Thread benutzt werden.
+
+== Externe Programmierung von Slaves über den Bus ==
+Die meisten Feldbus-Geräte verfügen über einen Bootloader der das Aktualisieren der Firmware ermöglicht. Dieser ist vor dem Start des eigentlichen Programms aktiv. Dies funktioniert folgendermaßen:
+* Nach Start des Gerätes ist der Bootloader für eine bestimmte Zeit aktiv.
+* Der Master kann in dieser Zeit veranlassen, dass alle Geräte am Bus im Bootloader verbleiben.
+* Geräte ohne Bootloader müssen nach Start für eine gewisse Zeit prüfen, ob es Bus-Kommunikation gibt und falls ja, ihren Betrieb einstellen.
+* Will der Master kein Firmware-Upgrade durchführen, so muss er eine gewisse Mindestzeit abwarten, bevor er anfängt auf dem Bus zu kommunizieren, um sicherzusellen, dass alle Geräte ihren Bootloader verlassen haben.
+
+Diese Anforderungen werden vom [[EddyCus-Bus-Bootloader]]-Protokoll erfüllt, welches ebenfalls auf dem EddyCus-Bus-Protokoll aufbaut. Es wird vom [[BMaX-Bootloader]] implementiert.
