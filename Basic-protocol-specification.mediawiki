@@ -61,19 +61,19 @@ On the bus exactly one master and a finite number of slaves are connected.
 * In practice (implementation-dependent), the master must wait even longer after sending a broadcast before the next transfer: the 1.5 frames alone only guarantee correct reception. However, the slave takes extra time to process.
 * The communication between master and slave should be stateless. For details, see [[#Statelessness of application protocols | below]].
 
-=== Adresse ===
-Die Adresse bildet den Anfang eines jeden Paketes. Das Protokoll sieht die Verwendung von 1 oder 2 Byte als Geräteadresse vor, wodurch maximal 127 bzw. 32767 Busteilnehmer möglich sind. Die tatsächliche maximale Anzahl ist allerdings viel mehr durch die Leistungsfähigkeit der Bustreiber begrenzt.
+=== Address ===
+The address is the beginning of every packet. The protocol provides for the use of 1 or 2 bytes as the device address, which allows a maximum of 127 or 32767 bus users. However, the actual maximum number is much more limited by the performance of the bus drivers.
 
-Alle Geräte im Bus müssen über eine Adresse gleicher Länge verfügen.
+All devices in the bus must have an address of the same length.
 
-Wird eine Adresse mit 2 Byte Länge verwendet, so steht an Position 0 des Paketes das low-Byte und an Position 1 das high-Byte der Adresse (Little Endian).
+If an address with 2 bytes length is used, the low byte is at position 0 of the packet and at position 1 is the high byte of the address (little endian).
 
 === Checksummen ===
-* Ein Slave kann eine der in der unten stehenden Tabelle enthaltenen Prüfsummen verwenden (die Liste kann erweitert werden; siehe [[Checksummen]]). Die Prüfsumme ist immer 1 Byte lang.
-* In Produktivsystemen sollte der Master die verwendete Prüfsumme kennen, statt diese im Betrieb herausfinden zu müssen.
-* Zu Diagnosezwecken kann die verwendete Prüfsumme herausgefunden werden, indem an den Slave Ping-Pakete(Paket ohne Daten) gesendet werden, bis dieser mit einer lesbaren Antwort antwortet. Zur Verifizierung des Ergebnisses kann der [[#Device-Info|Deviceinfo-Befehl]] benutzt werden.
+* A slave can use one of the checksums in the table below (the list can be expanded, see [[Checksum]]). The checksum is always 1 byte long.
+* In production systems, the master should know the used checksum instead of having to find it out during operation.
+* For diagnostic purposes, the used checksum can be found by sending to the slave ping packets (packet without data) until it responds with a readable response. To verify the result, the [[# Device Info | Deviceinfo Command]] can be used.
 
-Unterstützte Prüfsummen-Algorithmen:
+Supported checksum algorithms:
 {| class="wikitable"
 |-
 ! ID !! Länge !! Prüfsumme 
@@ -85,7 +85,7 @@ Unterstützte Prüfsummen-Algorithmen:
 
 Obwohl es grundsätzlich möglich ist, dass Slaves verschiedene Checksummen verwenden, ist es aus praktischen Gründen vorzuziehen, dass alle Geräte die gleiche Checksumme benutzen. Dies wird zu einer Notwendigkeit, wenn Broadcasts zum Einsatz kommen.
 
-=== Geräte-Adressen ===
+=== Device addresses ===
 {| class="wikitable"
 |-
 !colspan="2"|Adresslänge !! rowspan="2"|
@@ -101,8 +101,8 @@ Obwohl es grundsätzlich möglich ist, dass Slaves verschiedene Checksummen verw
 | 0x81 ... 0xFF  || 0x80 0x01 ... 0xFF 0xFF || Master-Adressen mit eincodiertem Absender  
 |}
 
-=== Ablauf einer Standard-Datenübertragung ===
-Der Master sendet ein Paket folgenden Inhalts auf den Bus:
+=== Sequence of a standard data transmission ===
+The master sends a packet of the following content on the bus:
 {| class="wikitable"
 |-
 | Adresse des Slaves  || 1 (2) Byte  
@@ -112,7 +112,7 @@ Der Master sendet ein Paket folgenden Inhalts auf den Bus:
 | Prüfsumme           || 1 Byte  
 |}
  
-Der adressierte Slave antwortet mit einem Paket:
+The addressed slave responds with a package:
 {| class="wikitable"
 |-
 | Adresse des Slaves + 0x80 (0x8000) || 1 (2) Byte   
@@ -122,36 +122,36 @@ Der adressierte Slave antwortet mit einem Paket:
 | Prüfsumme           || 1 Byte   
 |}
 
-=== Reservierte Pakete ===
-Hier spezifizierte Pakete müssen von allen Geräten unterstützt werden, sofern sie eine Bedeutung haben (also in der Liste nicht nur als reserviert geführt).
+=== Reserved packages ===
+Packages specified here must be supported by all devices, as long as they have a meaning (that is, not listed as reserved in the list).
 
-{| class="wikitable"
-|-
-! Daten !! Bedeutung
-|-
-| - || Verfügbarkeitsanfrage ("Ping-Paket"): Der Slave antwortet mit einem leeren Paket um seine Bereitschaft anzuzeigen 
-|-
-| 0x00 || [[#Device-Info|Deviceinfo-Befehl]] 
-|-
-| 0x00 0x00 || Ausgeben des Gerätenamens (ohne '\0'-Zeichen) 
-|-
-| 0x00 0x01 || Ausgabe des Uptime-Counters (uint32_t; Wert undefiniert, falls Feature nicht verfügbar) 
-|-
-| 0x00 0x02 || Ausgabe des Versionsinfo-Strings (ohne '\0'-Zeichen) 
-|-
-| 0x00 0x03 || Ausgabe der Anzahl korrekt empfangener Pakete (uint32_t) 
-|-
-| 0x00 0x04 || Ausgabe der Anzahl von Pufferüberläufen (uint32_t) 
-|-
-| 0x00 0x05 || Ausgabe der Anzahl verlorener Pakete (uint32_t) 
-|-
-| 0x00 0x06 || Ausgabe der Anzahl von Checksummenfehlern (uint32_t) 
-|-
-| 0x00 0x07 || Ausgabe aller vier Paketanzahlen in folgender Reihenfolge: korrekte Pakete, Pufferüberläufe, verlorene Pakete, Checksummenfehler (4x uint32_t) 
-|-
-| 0x00 0x08 || Zurücksetzen aller 4 Paketanzahlen (leeres Paket als Antwort) 
-|-
-| 0x00 * || alle weiteren Pakete mit führender 0x00 sind reserviert 
+{| class = "wikitable"
+| -
+! Data !! Description
+| -
+| - || Availability Request ("Ping Package"): The slave responds with an empty packet to indicate its readiness
+| -
+| 0x00 || [[# Device Info | Device Info command]]
+| -
+| 0x00 0x00 || Outputting the device name (without '\ 0'-sign)
+| -
+| 0x00 0x01 || Uptime counter output (uint32_t value undefined if feature not available)
+| -
+| 0x00 0x02 || Output of the version info string (without '\ 0'-character)
+| -
+| 0x00 0x03 || Output of the number of correctly received packets (uint32_t)
+| -
+| 0x00 0x04 || Output of the number of buffer overflows (uint32_t)
+| -
+| 0x00 0x05 || Output of the number of lost packets (uint32_t)
+| -
+| 0x00 0x06 || Output of the number of checksum errors (uint32_t)
+| -
+| 0x00 0x07 || Output of all four packet numbers in the following order: correct packets, buffer overflows, lost packets, checksum errors (4x uint32_t)
+| -
+| 0x00 0x08 || Reset all 4 packet numbers (empty packet as answer)
+| -
+| 0x00 * || all other packages with leading 0x00 are reserved
 |}
 
 ==== Device-Info ====
@@ -178,15 +178,15 @@ Wird ein Paket gesendet, dessen einziges Datenbyte //0x00// enthält, gibt das G
 |}
 
 ==== Uptime-Counting ====
-Es kann manchmal zu Diagnosezwecken hilfreich sein zu wissen wie lange ein Gerät bereits läuft. Daher bietet das Basis-Protokoll einen Befehl an, um einen Uptime-Counter auszulesen. Mit der Uptime-Frequenz aus der Device-Info kann die Uptime errechnet werden. Unterstützt das Gerät dieses Feature nicht, so muss die Uptime-Frequenz einen Wert von 0 enthalten.
+It can sometimes be helpful for diagnostic purposes to know how long a device is already running. Therefore, the base protocol offers a command to read an uptime counter. The uptime can be calculated with the uptime frequency from the device info. If the device does not support this feature, the uptime frequency must be 0.
 
 ==== Paket-Statistiken ====
-Zu Diagnosezwecken können vom Slave Informationen über die Anzahl korrekt übertragener Pakete und Fehlübertragungen abgefragt werden. Um Speicher zu sparen kann dieses Feature auch deaktiviert werden. Bit 7 in Byte 2 der Device-Info zeigt an, ob das Gerät die Paketstatistiken bereitstellt oder nicht.
+For diagnostic purposes, the slave can request information about the number of correctly transmitted packets and incorrect transmissions. To save memory, this feature can also be disabled. Bit 7 in byte 2 of the device info indicates whether the device provides the package statistics or not.
 
 === Ablauf einer Broadcast-Übertragung ===
-Anwendungs-Protokolle können die Möglichkeit der Auswertung von Broadcast-Paketen vorsehen.
+Application protocols may provide the ability to evaluate broadcast packets.
 
-Der Master sendet ein Paket folgenden Inhalts:
+The master sends a package with the following contents:
 {| class="wikitable"
 |-
 | Broadcast-Adresse = 0 || 1 (2) Byte   
@@ -198,12 +198,12 @@ Der Master sendet ein Paket folgenden Inhalts:
 | Prüfsumme           || 1 Byte   
 |}
 
-Die Anwendungsprotokoll-ID wird mit übertragen, um mit dem Broadcast nur Geräte mit einem bestimmten Anwendungsprotokoll anzusprechen. Wird eine Anwendungsprotokoll-ID von 0 übertragen, so ist der Broadcast an alle Slaves gerichtet. Das Weglassen der Anwendungsprotokoll-ID ist veraltet und darf nicht länger verwendet werden.
+The application protocol ID is also transmitted in order to only address devices with a specific application protocol with the broadcast. If an application protocol ID of 0 is transmitted, the broadcast is addressed to all slaves. Omitting the application log ID is out of date and should no longer be used.
 
 === Reservierte Brodcasts ===
-Broadcast-Adresse = 0 und passende Checksumme werden in der Tabelle nicht angegeben.
+Broadcast address = 0 and matching checksum are not specified in the table.
 
-Hier spezifizierte Broadcasts müssen von allen Geräten unterstützt werden, sofern sie eine Bedeutung haben (also nicht nur reserviert).
+Broadcasts specified here must be supported by all devices as long as they have a meaning (not just reserved).
 
 {| class="wikitable"
 |-
@@ -221,45 +221,45 @@ Hier spezifizierte Broadcasts müssen von allen Geräten unterstützt werden, so
 |}
 
 === Gerätetyp-IDs ===
-Der Typ eines Gerätes lässt sich über drei Hierarchie-Ebenen genau ermitteln:
+The type of a device can be determined precisely over three hierarchy levels:
 
-TURAG Feldbus-Gerät --> Anwendungs-/Geräteprotokoll --> Gerätetyp-ID
+TURAG Fieldbus Device -> Application / Device Protocol -> Device Type ID
 
-Da es keinen Sinn macht, für jede mögliche Geräteausprägung ein neues Anwendungsprotokoll zu definieren, während dennoch für jeden Gerätetyp eine andere Implementierung nötig ist, gibt es die Gerätetyp-ID. Dadurch können Gerätetypen eindeutig identifiziert werden, was z.B. die automatische Auswahl der passenden Interface-Klasse durch Fabrikmethoden u.ä. ermöglicht.
+Since it makes no sense to define a new application protocol for each possible device, while still requiring a different implementation for each device type, there is the device type ID. As a result, device types can be uniquely identified, e.g. automatic selection of the appropriate interface class by factory methods and the like allows.
 
-=== Fehlerzustände ===
-Bei der Kommunikation zwischen Master und Slaves kann es zu Fehlern kommen, die sich für beide Teilnehmer verschieden äußern.
+=== Error conditions ===
+When communicating between the master and slaves, errors may occur that have a different message for both parties.
 
 ==== Master ====
-{| class="wikitable"
-|-
-| Keine Antwort || Der Slave hat innerhalb der zulässigen Antwortzeit nichts zurückgesendet. 
-|-
-| Fehlende Daten || Der Slave hat innerhalb der Antwortzeit ein zu kurzes Paket zurückgesendet. 
-|-
-| Checksummenfehler
-|-
-| Sendefehler || Im Master traten Fehler beim Versenden der Daten auf. 
+{| class = "wikitable"
+| -
+| No answer || The slave has returned nothing within the allowed response time.
+| -
+| Missing data || The slave has sent back too short a packet within the response time.
+| -
+| Checksum error
+| -
+| Transmission error || The master experienced errors while sending the data.
 |}
 
 ==== Slave ====
-{| class="wikitable"
-|-
-| Überlauf || Reicht der Puffer im Gerät nicht aus, um das komplette Paket zu speichern, so muss es verworfen werden. War das Paket tatsächlich an den Slave gerichtet, so wird dies als Überlaufsfehler gezählt. 
-|-
-| Verlorene Pakete || Dieser Fehler zeigt an, dass ein zwar bereits empfangenes, jedoch noch nicht verarbeitetes Paket verworfen werden musste, weil bereits ein neues Paket eintrifft. 
-|-
-| Checksummenfehler 
+{| class = "wikitable"
+| -
+| Overflow || If the buffer in the device is insufficient to store the complete packet, it must be discarded. If the packet was actually addressed to the slave, this is counted as an overflow error.
+| -
+| Lost packages || This error indicates that an already received but not yet processed packet had to be discarded because a new packet is already arriving.
+| -
+| Checksum error
 |}
 
-Die Summe dieser drei Fehler + die Anzahl der korrekt empfangenen Pakete ergibt die Summe aller an den Slave gerichteten Pakete incl. Broadcasts.
+The sum of these three errors + the number of correctly received packets results in the sum of all packets directed to the slave incl. Broadcasts.
 
-Verlorene Pakete können normalerweise nur in zwei Szenarien auftreten:
-* Direkt nach dem Versand eines Broadcasts sendet der Master ein beliebiges weiteres Paket. 
-* Ein empfangenes Paket wird nicht verarbeitet bzw. die Verarbeitung dauert so lange, dass der Master eine Überschreitung der Antwortzeit detektiert und ein neues Paket sendet. 
+Lost packets can usually only occur in two scenarios:
+* Immediately after sending a broadcast, the master sends any other packet.
+* A received packet is not processed or the processing lasts so long that the master detects an exceeding of the response time and sends a new packet.
 
-== Anwendungs-Protokolle ==
-Anwendungsprotokolle definieren das genaue Geräteverhalten auf Basis des Basis-Protokolls. Die Befehls-Spezifikationen beziehen sich dabei, falls nicht anders angegeben, auf den Datenteil von Paketen und die Tatsache, dass Pakete mit einer Adresse beginnen und mit einer Checksumme abschließen, wird implizit vorausgesetzt.
+== Application protocols ==
+Application protocols define the exact device behavior based on the basic protocol. The instruction specifications, unless otherwise stated, refer to the data portion of packets and the fact that packets begin with an address and complete with a checksum is implicitly assumed.
 
 {| class="wikitable"
 |-
@@ -276,18 +276,18 @@ Anwendungsprotokolle definieren das genaue Geräteverhalten auf Basis des Basis-
 | 0x40 || [[EddyCus-Bus-Muxer]]
 |}
 
-== Zustandslosigkeit von Anwendungsprotokollen ==
-Die Spezifikation des Basis-Protokolls verlangt, dass die Kommunikation zwischen Slave und Master [http://de.wikipedia.org/wiki/Zustandslosigkeit zustandslos] erfolgen soll. Die Entscheidung für diese Einschränkung der Designfreiheit hat mehrere Gründe:
-* Zustandsbehaftete Protokolle sind komplizierter und aufwendiger als zustandslose. Das gilt für Spezifikation und Implementierung gleichermaßen. Die Busgeräte des EddyCus-Bus sind einfache Geräte. Wenn die Geräteanforderungen ein zustandsloses Protokoll nicht zulassen, so ist das Gerät zu komplex.
-* Zustandsbehaftete Protokolle machen es schwieriger und aufwendiger, im Master mit mehreren unabhängigen Threads auf den Bus zuzugreifen.
+== Statelessness of application logs ==
+The specification of the base protocol requires that the communication between slave and master [http://en.wikipedia.org/wiki/statelessness stateless] should occur. There are several reasons for choosing this restriction on design freedom:
+* Stateful protocols are more complicated and expensive than stateless ones. This applies equally to specification and implementation. The bus devices of the EddyCus bus are simple devices. If the device requirements do not allow a stateless protocol, the device is too complex.
+* Stateful protocols make it harder and more difficult to access the bus in the master with multiple independent threads.
 
-Auch wenn die Unterstützung mehrerer Threads hier als Grund genannt wird, das Protokoll einzuschränken, soll das keinesfalls einer Empfehlung gleichkommen, gleichzeitig von mehreren Threads auf den Bus zuzugreifen. Im Interesse eines möglichst einfachen Systems sollte wenn möglich nur ein Thread benutzt werden.
+Although the support of multiple threads is mentioned as a reason to limit the protocol, this should not amount to a recommendation to simultaneously access the bus from multiple threads. In the interests of the simplest possible system, if possible only one thread should be used.
 
-== Externe Programmierung von Slaves über den Bus ==
-Die meisten Feldbus-Geräte verfügen über einen Bootloader der das Aktualisieren der Firmware ermöglicht. Dieser ist vor dem Start des eigentlichen Programms aktiv. Dies funktioniert folgendermaßen:
-* Nach Start des Gerätes ist der Bootloader für eine bestimmte Zeit aktiv.
-* Der Master kann in dieser Zeit veranlassen, dass alle Geräte am Bus im Bootloader verbleiben.
-* Geräte ohne Bootloader müssen nach Start für eine gewisse Zeit prüfen, ob es Bus-Kommunikation gibt und falls ja, ihren Betrieb einstellen.
-* Will der Master kein Firmware-Upgrade durchführen, so muss er eine gewisse Mindestzeit abwarten, bevor er anfängt auf dem Bus zu kommunizieren, um sicherzusellen, dass alle Geräte ihren Bootloader verlassen haben.
+== External programming of slaves via the bus ==
+Most fieldbus devices have a bootloader that allows updating the firmware. This is active before the start of the actual program. This works as follows:
+* After starting the device, the bootloader will be active for a certain time.
+* During this time, the master can arrange for all devices on the bus to remain in the bootloader.
+* Devices without boot loader have to check after start for a certain time, if there is bus communication and if so, stop their operation.
+* If the master does not want to upgrade the firmware, he must wait a certain minimum of time before he starts communicating on the bus to make sure all devices have left their bootloader.
 
-Diese Anforderungen werden vom [[EddyCus-Bus-Bootloader]]-Protokoll erfüllt, welches ebenfalls auf dem EddyCus-Bus-Protokoll aufbaut. Es wird vom [[BMaX-Bootloader]] implementiert.
+These requirements are met by the [[EddyCus Bus Bootloader]] protocol, which also builds on the EddyCus bus protocol. It is implemented by the [[BMaX boot loader]].
