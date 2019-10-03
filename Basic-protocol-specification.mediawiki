@@ -126,31 +126,31 @@ The addressed slave responds with a package:
 Packages specified here must be supported by all devices, as long as they have a meaning (that is, not listed as reserved in the list).
 
 {| class = "wikitable"
-| -
+|-
 ! Data !! Description
-| -
+|-
 | - || Availability Request ("Ping Package"): The slave responds with an empty packet to indicate its readiness
-| -
+|-
 | 0x00 || [[# Device Info | Device Info command]]
-| -
+|-
 | 0x00 0x00 || Outputting the device name (without '\ 0'-sign)
-| -
+|-
 | 0x00 0x01 || Uptime counter output (uint32_t value undefined if feature not available)
-| -
+|-
 | 0x00 0x02 || Output of the version info string (without '\ 0'-character)
-| -
+|-
 | 0x00 0x03 || Output of the number of correctly received packets (uint32_t)
-| -
+|-
 | 0x00 0x04 || Output of the number of buffer overflows (uint32_t)
-| -
+|-
 | 0x00 0x05 || Output of the number of lost packets (uint32_t)
-| -
+|-
 | 0x00 0x06 || Output of the number of checksum errors (uint32_t)
-| -
+|-
 | 0x00 0x07 || Output of all four packet numbers in the following order: correct packets, buffer overflows, lost packets, checksum errors (4x uint32_t)
-| -
+|-
 | 0x00 0x08 || Reset all 4 packet numbers (empty packet as answer)
-| -
+|-
 | 0x00 * || all other packages with leading 0x00 are reserved
 |}
 
