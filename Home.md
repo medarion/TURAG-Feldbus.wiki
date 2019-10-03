@@ -17,6 +17,7 @@ The focus of the protocol is on rather simple devices that can do with a simple,
 
 ### Protocol layers
 TURAG-Feldbus specifies a simplified OSI model consisting of three layers.
+
 | Layer | Description |
 | --- | --- |
 | Application Layer | [[Basic protocol]], additional device protocols (see below) |
