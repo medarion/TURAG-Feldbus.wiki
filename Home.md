@@ -19,7 +19,7 @@ The focus of the protocol is on rather simple devices that can do with a simple,
 | Layer | Description |
 | --- | --- |
 | Application | [[Basic protocol]], additional device protocols (see below) |
-| Network, Link | |
+| Network, Link | [[Framing and device addresses]] |
 | Physical | [[Electrical requirements]] |
 
 ### Device protocols
