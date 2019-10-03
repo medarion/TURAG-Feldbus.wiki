@@ -16,11 +16,12 @@ The focus of the protocol is on rather simple devices that can do with a simple,
 | byte order | [https://en.wikipedia.org/wiki/Endianness Little-Endian] |
 
 ### Protocol layers
+TURAG-Feldbus specifies a simplified OSI model consisting of three layers.
 | Layer | Description |
 | --- | --- |
-| Application | [[Basic protocol]], additional device protocols (see below) |
-| Network, Link | [[Framing and device addresses]] |
-| Physical | [[Electrical requirements]] |
+| Application Layer | [[Basic protocol]], additional device protocols (see below) |
+| Network and Link Layer | [[Framing and device addresses]] |
+| Physical Layer | [[Electrical requirements]] |
 
 ### Device protocols
 
