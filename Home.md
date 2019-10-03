@@ -5,19 +5,14 @@ In addition to electrical specifications, it defines a basic protocol that ensur
 The focus of the protocol is on rather simple devices that can do with a simple, stateless protocol and whose communication needs are small to medium in size. The firmware of these devices can usually also be updated [[Basic protocol specification#External_programming_of_slaves_via_the_bus|via a bootloader]].
 
 == Overview ==
-{| class="wikitable"
-|-
-| elektr. Grundlage|| RS-485
-|-
-| mode || Single-Master
-|-
-| number of devices || max. 127 (32767) Slaves, genau 1 Master 
-|-
-| max. packet size || variabel              
-|-
-| baud rate || variabel 
-|-
-| byte order || [https://en.wikipedia.org/wiki/Endianness Little-Endian]
-|}
+
+| | |
+| --- | --- |
+| elektr. Grundlage | RS-485 |
+| mode | Single-Master |
+| number of devices | max. 127 (32767) Slaves, genau 1 Master |
+| max. packet size | variabel  |            
+| baud rate | variabel |
+| byte order | [https://en.wikipedia.org/wiki/Endianness Little-Endian] |
 
 [[Basic protocol specification]]
