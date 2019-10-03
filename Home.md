@@ -15,4 +15,5 @@ The focus of the protocol is on rather simple devices that can do with a simple,
 | baud rate | variabel |
 | byte order | [https://en.wikipedia.org/wiki/Endianness Little-Endian] |
 
+[[Electrical Specification]]
 [[Basic protocol specification]]
