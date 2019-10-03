@@ -68,7 +68,7 @@ All devices in the bus must have an address of the same length.
 
 If an address with 2 bytes length is used, the low byte is at position 0 of the packet and at position 1 is the high byte of the address (little endian).
 
-=== Checksummen ===
+=== Checksum ===
 * A slave can use one of the checksums in the table below (the list can be expanded, see [[Checksum]]). The checksum is always 1 byte long.
 * In production systems, the master should know the used checksum instead of having to find it out during operation.
 * For diagnostic purposes, the used checksum can be found by sending to the slave ping packets (packet without data) until it responds with a readable response. To verify the result, the [[# Device Info | Deviceinfo Command]] can be used.
@@ -105,21 +105,21 @@ Obwohl es grundsätzlich möglich ist, dass Slaves verschiedene Checksummen verw
 The master sends a packet of the following content on the bus:
 {| class="wikitable"
 |-
-| Adresse des Slaves  || 1 (2) Byte  
+| Slave address  || 1 (2) Byte  
 |-
-| Daten (optional)             || n Bytes  
+| data (optional)             || n Bytes  
 |-
-| Prüfsumme           || 1 Byte  
+| checksum || 1 Byte  
 |}
  
 The addressed slave responds with a package:
 {| class="wikitable"
 |-
-| Adresse des Slaves + 0x80 (0x8000) || 1 (2) Byte   
+| slave address + 0x80 (0x8000) || 1 (2) Byte   
 |-
-| Daten (optional)            ||  n Bytes  
+| data (optional)            ||  n Bytes  
 |-
-| Prüfsumme           || 1 Byte   
+| checksum || 1 Byte   
 |}
 
 === Reserved packages ===
@@ -155,72 +155,72 @@ Packages specified here must be supported by all devices, as long as they have a
 |}
 
 ==== Device-Info ====
-Wird ein Paket gesendet, dessen einziges Datenbyte //0x00// enthält, gibt das Gerät einen Datensatz mit Geräteinformationen aus.
+When sending a packet whose single data byte contains // 0x00 //, the device outputs a device information record.
 {| class="wikitable"
 |-
-! Datenbyte-Nr. !! Bedeutung
+! data byte number !! description
 |-
-| 0 || Anwendungsprotokoll ID 
+| 0 || application protocol ID 
 |-
 | 1 || [[#Gerätetyp-IDs|Gerätetyp-ID]] 
 |-
 | 2 || Bits 0-2:	Checksummen-Typ-ID <br/> Bits 3-6:	reserviert <br/> Bit 7: Verfügbarkeit der Paketstatistiken 
 |-
-| 3-4 || Größe des Eingangspuffers 
+| 3-4 || input buffer size
 |-
-| 5-6 || reserviert 
+| 5-6 || reserved
 |-
-| 7 || Länge des Gerätenamens (ohne '\0'-Zeichen) 
+| 7 || length of device name (without '\0' character) 
 |-
-| 8 || Länge der Versionsinfo (ohne '\0'-Zeichen) 
+| 8 || length of version info (without '\0' character) 
 |-
-| 9-10 || Frequenz des Uptime-Counters in Hz (0 zeigt an, dass das Feature nicht verfügbar ist) 
+| 9-10 || frequency of uptime counter in Hz (0 indicates that the feature is not available) 
 |}
 
 ==== Uptime-Counting ====
 It can sometimes be helpful for diagnostic purposes to know how long a device is already running. Therefore, the base protocol offers a command to read an uptime counter. The uptime can be calculated with the uptime frequency from the device info. If the device does not support this feature, the uptime frequency must be 0.
 
-==== Paket-Statistiken ====
+==== Package statistics ====
 For diagnostic purposes, the slave can request information about the number of correctly transmitted packets and incorrect transmissions. To save memory, this feature can also be disabled. Bit 7 in byte 2 of the device info indicates whether the device provides the package statistics or not.
 
-=== Ablauf einer Broadcast-Übertragung ===
+=== Sequence of a broadcast transmission ===
 Application protocols may provide the ability to evaluate broadcast packets.
 
 The master sends a package with the following contents:
 {| class="wikitable"
 |-
-| Broadcast-Adresse = 0 || 1 (2) Byte   
+| broadcast address = 0 || 1 (2) Byte   
 |-
-| Anwendungsprotokoll-ID  || 1 Byte 
+| application protocol ID  || 1 Byte 
 |-
-| Daten (optional)    || n Bytes  
+| data (optional)    || n Bytes  
 |-
-| Prüfsumme           || 1 Byte   
+| checksum || 1 Byte   
 |}
 
 The application protocol ID is also transmitted in order to only address devices with a specific application protocol with the broadcast. If an application protocol ID of 0 is transmitted, the broadcast is addressed to all slaves. Omitting the application log ID is out of date and should no longer be used.
 
-=== Reservierte Brodcasts ===
+=== Reserved brodcasts ===
 Broadcast address = 0 and matching checksum are not specified in the table.
 
 Broadcasts specified here must be supported by all devices as long as they have a meaning (not just reserved).
 
 {| class="wikitable"
 |-
-! Anwendungsprotokoll-ID !! Daten !! Bedeutung
+! application protocol ID !! data !! description
 |-
-| - || - || veraltet, nicht benutzen 
+| - || - || reserved 
 |-
-| 0x00 || - || reserviert 
+| 0x00 || - || reserved 
 |-
-| 0x00 || 0x00 || reserviert 
+| 0x00 || 0x00 || reserved 
 |-
-| 0x00 || 0x01 || reserviert 
+| 0x00 || 0x01 || reserved 
 |-
-| 0x00 || 0x02 || reserviert 
+| 0x00 || 0x02 || reserved 
 |}
 
-=== Gerätetyp-IDs ===
+=== device type IDs ===
 The type of a device can be determined precisely over three hierarchy levels:
 
 TURAG Fieldbus Device -> Application / Device Protocol -> Device Type ID
@@ -263,13 +263,13 @@ Application protocols define the exact device behavior based on the basic protoc
 
 {| class="wikitable"
 |-
-! Protokoll-ID !! Name des Geräte-Protokolls 
+! protocol ID !! name of application protocol 
 |-
-| 0x01 - 0x02 || reserviert
+| 0x01 - 0x02 || reserved
 |-
-| 0x03 || [[EddyCus-Bus-IO-Board]]
+| 0x03 || [[Feldbus-Bus-IO-Board]]
 |-
-| 0x04 || [[EddyCus-Bus-Bootloader]] 
+| 0x04 || [[Feldbus-Bus-Bootloader]] 
 |-
 | 0x05 - 0x3F || reserviert
 |-
