@@ -4,9 +4,9 @@ In addition to electrical specifications, it defines a basic protocol that ensur
 
 The focus of the protocol is on rather simple devices that can do with a simple, stateless protocol and whose communication needs are small to medium in size. The firmware of these devices can usually also be updated [[Basic protocol specification#External_programming_of_slaves_via_the_bus|via a bootloader]].
 
-== Overview ==
+### Overview
 
-| | |
+| Attribute | Description |
 | --- | --- |
 | elektr. Grundlage | RS-485 |
 | mode | Single-Master |
@@ -15,5 +15,12 @@ The focus of the protocol is on rather simple devices that can do with a simple,
 | baud rate | variabel |
 | byte order | [https://en.wikipedia.org/wiki/Endianness Little-Endian] |
 
-[[Electrical Specification]]
-[[Basic protocol specification]]
+### Protocol layers
+| Layer | Description |
+| --- | --- |
+| Application | [[Basic protocol]], additional device protocols (see below) |
+| Network, Link | |
+| Physical | [[Electrical requirements]] |
+
+### Device protocols
+
