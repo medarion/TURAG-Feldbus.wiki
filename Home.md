@@ -13,7 +13,7 @@ The focus of the protocol is on rather simple devices that can do with a simple,
 | number of devices | max. 127 (32767) Slaves, genau 1 Master |
 | max. packet size | variabel  |            
 | baud rate | variabel |
-| byte order | [https://en.wikipedia.org/wiki/Endianness Little-Endian] |
+| byte order | [Little-Endian](https://en.wikipedia.org/wiki/Endianness Little-Endian) |
 
 ### Protocol layers
 TURAG-Feldbus specifies a simplified OSI model consisting of three layers.
