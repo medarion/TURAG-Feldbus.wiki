@@ -1,0 +1,55 @@
+* The transmission of data is organized in packets which always consist of
+** one address (1 byte),
+** any number of data bytes and 
+** a checksum (1 byte) (see [Checksums](#checksums)).
+* Data bytes are optional: the smallest allowable packet consists of address and checksum.
+
+* Only the master is entitled to initiate data transfers by sending a packet.
+* Slaves can send packets as a response to a packet received from the master.
+* The master is required to send packets as a continuous string of bytes.
+* For the slave, a packet is considered received if
+** since the last complete reception of a byte, a time of 1.5 byte times has elapsed,
+** the packet address matches an address applicable for the slave device and
+** the checksum is correct.
+* If condition 1 detects the reception of a packet, but condition 2 or 3 is violated, the packet is discarded.
+* The slave is allowed to send its answer in non-continuous chunks.
+* For the master, a response packet is considered received when
+** the expected number of bytes is available,
+** the checksum is correct and
+** the maximum response time has not been exceeded.
+* If condition 1 detects the reception of a packet, but condition 2 or 3 is violated, the packet is discarded.
+* The master is not allowed to send a packet until it either received a response packet or the maximum response time is exceeded.
+
+== Timing constraints ==
+* The master must ensure that between two successive transfers in which more than one slave is involved, a minimum time interval of 1.5 byte times is maintained. This is the case, if
+** Slave A sends a response packet and the master sends a new packet to slave B or if
+** The master has sent a broadcast. In this case, attention must be paid to the minimum delay before each new packet. Practically the master must wait longer than that to account for processing time in the slave. 
+
+
+
+* The maximum response time should be appropriately selected in view of the capabilities of the slave devices. If a slave does not respond to a request within the permissible time, it must be regarded as failed.
+* If a slave has received a packet and it is not a broadcast packet, it has to send a response as soon as possible. The master has to wait for the answer before sending a new packet. If the slave has to perform time-consuming calculations to answer a request, this must be divided into two requests (first request: process begins, second request: result is transmitted)
+
+=== Addresses ===
+The address is the first byte of every packet. It allows a maximum of 254 devices on the bus.
+
+
+=== Checksum ===
+ CRC-8 I-Code 
+
+
+=== Device addresses ===
+{| class="wikitable"
+|-
+!colspan="2"|Adresslänge !! rowspan="2"|
+|-
+!  1-Byte !! 2-byte 
+|-
+| 0x00             || 0x00 0x00 || Broadcast an alle Slaves                      
+|-
+| 0x01 ... 0x7F  || 0x00 0x01 ... 0x7F 0xFF || gültige Slave-Adressen                       
+|-
+| 0x80             || 0x80 0x00 || ungültig                                       
+|-
+| 0x81 ... 0xFF  || 0x80 0x01 ... 0xFF 0xFF || Master-Adressen mit eincodiertem Absender  
+|}
