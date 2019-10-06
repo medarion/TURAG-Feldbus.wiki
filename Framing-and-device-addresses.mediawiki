@@ -31,7 +31,7 @@
 * If a slave has received a packet and it is not a broadcast packet, it has to send a response as soon as possible. The master has to wait for the answer before sending a new packet. If the slave has to perform time-consuming calculations to answer a request, this must be divided into two requests (first request: process begins, second request: result is transmitted)
 
 === Addresses ===
-The address is the first byte of every packet. It allows a maximum of 254 devices on the bus.
+The address is the first byte of every packet. It allows a maximum of 127 devices on the bus.
 
 
 === Checksum ===
@@ -41,15 +41,11 @@ The address is the first byte of every packet. It allows a maximum of 254 device
 === Device addresses ===
 {| class="wikitable"
 |-
-!colspan="2"|Adresslänge !! rowspan="2"|
+| 0x00              || Broadcast an alle Slaves                      
 |-
-!  1-Byte !! 2-byte 
+| 0x01 ... 0x7F   || gültige Slave-Adressen                       
 |-
-| 0x00             || 0x00 0x00 || Broadcast an alle Slaves                      
+| 0x80              || ungültig                                       
 |-
-| 0x01 ... 0x7F  || 0x00 0x01 ... 0x7F 0xFF || gültige Slave-Adressen                       
-|-
-| 0x80             || 0x80 0x00 || ungültig                                       
-|-
-| 0x81 ... 0xFF  || 0x80 0x01 ... 0xFF 0xFF || Master-Adressen mit eincodiertem Absender  
+| 0x81 ... 0xFF   || Master-Adressen mit eincodiertem Absender  
 |}
