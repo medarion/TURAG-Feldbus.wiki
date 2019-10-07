@@ -9,3 +9,8 @@ The signal coding is based on the possibilities of [http://en.wikipedia.org/wiki
 * The length of a bit is determined by the baud rate set for all bus subscribers. The baud rate can vary from bus to bus, but is the same for all participants on a bus.
 
 On the bus exactly one master and a finite number of slaves are connected.
+
+* All bus subscribers must release the bus immediately after sending a packet.
+
+
+Notes on electrical details of RS485 can be found [[030_electronics: bus systems: rs485bus | here]].
