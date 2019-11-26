@@ -54,11 +54,13 @@ The address is the first byte of every packet. It allows a maximum of 127 device
 
 {| class="wikitable"
 |-
-| Slave address  || 1 (2) Byte  
+| ID  !! Length !! Description
 |-
-| data (optional)             || n Bytes  
+| 0x00 || 1 Byte || XOR checksum (not recommended)
 |-
-| checksum || 1 Byte  
+| 0x01 || 1 Byte || [[CRC-8/I-Code]]
+|-
+| 0x02 || 1-2 byte || up to 29 data bytes: [[CRC-8/I-Code]]; otherwise [[CRC-16/IBM-3740]]
 |}
 
 
