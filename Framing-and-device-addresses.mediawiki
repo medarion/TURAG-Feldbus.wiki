@@ -4,7 +4,7 @@
 * A packet always consists of
 ** one address (1 byte),
 ** any number of data bytes and 
-** a checksum (1 byte) (see [Checksums](#checksums)).
+** a checksum (1 or 2 bytes) (see [Checksums](#checksums)).
 * Data bytes are optional: the smallest allowable packet consists of address and checksum.
 
 * Only the master is entitled to initiate data transfers by sending a packet.
@@ -49,6 +49,19 @@ The address is the first byte of every packet. It allows a maximum of 127 device
 |}
 
 == Checksum ==
+* Each packet ends on a checksum which is 1 or 2 bytes long.
+* Slaves can implement one of the specified checksum modes. 
+
+{| class="wikitable"
+|-
+| Slave address  || 1 (2) Byte  
+|-
+| data (optional)             || n Bytes  
+|-
+| checksum || 1 Byte  
+|}
+
+
  CRC-8 I-Code 
 
 
