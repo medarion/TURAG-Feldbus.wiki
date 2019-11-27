@@ -1,0 +1,13 @@
+* Each packet ends on a checksum which is 1 or 2 bytes long.
+* Slaves can implement one of the specified checksum modes. 
+
+{| class="wikitable"
+|-
+! ID  !! Length !! Description
+|-
+| 0x00 || - || reserved
+|-
+| 0x01 || 1 Byte || [[CRC-8/I-Code]]
+|-
+| 0x02 || 1-2 byte || up to 29 data bytes: [[CRC-8/I-Code]]; otherwise [[CRC-16/IBM-3740]]
+|}
