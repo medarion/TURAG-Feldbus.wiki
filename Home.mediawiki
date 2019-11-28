@@ -4,25 +4,38 @@ In addition to electrical specifications, it defines a basic protocol that ensur
 
 The focus of the protocol is on rather simple devices that can do with a simple, stateless protocol and whose communication needs are small to medium in size. The firmware of these devices can usually also be updated [[Basic protocol specification#External_programming_of_slaves_via_the_bus|via a bootloader]].
 
-### Overview
+== Overview ==
 
-| Attribute | Description |
-| --- | --- |
-| elektr. Grundlage | RS-485 |
-| mode | Single-Master |
-| number of devices | max. 127 (32767) Slaves, genau 1 Master |
-| max. packet size | variabel  |            
-| baud rate | variabel |
-| byte order | [Little-Endian](https://en.wikipedia.org/wiki/Endianness Little-Endian) |
+{| class="wikitable"
+|-
+! Attribute !! Description
+|-
+| elektr. Grundlage || RS-485 
+|-
+| mode || Single-Master 
+|-
+| number of devices || max. 127 (32767) Slaves, genau 1 Master 
+|-
+| max. packet size || variabel            
+|-
+| baud rate || variabel 
+|-
+| byte order || [https://en.wikipedia.org/wiki/Endianness Little-Endian]
+|}
 
-### Protocol layers
+== Protocol layers ==
 TURAG-Feldbus specifies a simplified OSI model consisting of three layers.
 
-| Layer | Description |
-| --- | --- |
-| Application Layer | [[Basic protocol]], additional device protocols (see below) |
-| Network and Link Layer | [[Framing and device addresses]] |
-| Physical Layer | [[Electrical requirements]] |
+{| class="wikitable"
+|-
+! Layer !! Description 
+|-
+| Application Layer || [[Basic protocol]], additional device protocols (see below) 
+|-
+| Network and Link Layer || [[Framing and device addresses]] 
+|-
+| Physical Layer || [[Electrical requirements]] 
+|}
 
-### Device protocols
+== Device protocols ==
 
