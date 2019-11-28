@@ -3,11 +3,11 @@
 
 {| class="wikitable"
 |-
-! ID  !! Length !! Description
+! ID  !! Length !! Checksum !! Description
 |-
-| 0x00 || - || reserved
+| 0x00 || - || - || reserved
 |-
-| 0x01 || 1 Byte || [[CRC-8/I-Code]]
+| 0x01 || 1&nbsp;Byte || [[Checksums#CRC-8/I-Code]] || ''CRC-8 mode''; for very small devices which only send short messages
 |-
-| 0x02 || 1-2 byte || up to 29 data bytes: [[CRC-8/I-Code]]; otherwise [[CRC-16/IBM-3740]]
+| 0x02 || 1-2&nbsp;Byte || 0...29&nbsp;data&nbsp;bytes:&nbsp;[[Checksums#CRC-8/I-Code]]<br />30+&nbsp;data&nbsp;bytes:&nbsp;[[Checksums#CRC-16/IBM-3740]] || ''CRC-8/16 mixed mode''; all devices with enough resources to implement CRC-16
 |}
