@@ -9,7 +9,7 @@
 |-
 | 0x01 || 1&nbsp;Byte || [[Checksums#crc-8i-code|CRC-8/I-Code]] || ''CRC-8 mode''; for very small devices which only send short messages
 |-
-| 0x02 || 1-2&nbsp;Byte || 0...29&nbsp;data&nbsp;bytes:&nbsp;[[Checksums#crc-8i-code|CRC-8/I-Code]]<br />30+&nbsp;data&nbsp;bytes:&nbsp;[[Checksums#crc-16ibm-3740|CRC-16/IBM-3740]] || ''CRC-8/16 mixed mode''; all devices with enough resources to implement CRC-16<br />''recommended mode''
+| 0x02 || 1-2&nbsp;Byte || 0...29&nbsp;data&nbsp;bytes:&nbsp;[[Checksums#crc-8i-code|CRC-8/I-Code]]<br />30+&nbsp;data&nbsp;bytes:&nbsp;[[Checksums#crc-16ibm-3740|CRC-16/IBM-3740]] || ''CRC-8/16 mixed mode''; all devices with enough resources to implement CRC-16;<br />''recommended mode''
 |}
 
 == CRC-8/I-Code ==
