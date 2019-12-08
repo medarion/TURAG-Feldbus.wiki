@@ -1,0 +1,24 @@
+* Each packet ends on a checksum which is 1 or 2 bytes long.
+* Slaves can implement one of the specified checksum modes. 
+
+{| class="wikitable"
+|-
+! ID  !! Length !! Checksum !! Description
+|-
+| 0x00 || - || - || reserved
+|-
+| 0x01 || 1&nbsp;Byte || [[Checksums#crc-8i-code|CRC-8/I-Code]] || ''CRC-8 mode''; for very small devices which only send short messages
+|-
+| 0x02 || 1-2&nbsp;Byte || 0...29&nbsp;data&nbsp;bytes:&nbsp;[[Checksums#crc-8i-code|CRC-8/I-Code]]<br />30+&nbsp;data&nbsp;bytes:&nbsp;[[Checksums#crc-16ibm-3740|CRC-16/IBM-3740]] || ''CRC-8/16 mixed mode''; all devices with enough resources to implement CRC-16;<br />''recommended mode''
+|}
+
+== CRC-8/I-Code ==
+* Parameters: <code>width=8 poly=0x1d init=0xfd refin=false refout=false xorout=0x00 check=0x7e residue=0x00 name="CRC-8/I-CODE"</code><ref>http://reveng.sourceforge.net/crc-catalogue/1-15.htm#crc.cat-bits.8</ref>
+* detects all 1 bit errors, burst errors up to 8 bit and 2 bit errors up to 30 data bytes<ref>https://users.ece.cmu.edu/~koopman/crc/crc8.html</ref><ref>https://en.wikipedia.org/wiki/Mathematics_of_cyclic_redundancy_checks#Error_detection_strength</ref>
+
+== CRC-16/IBM-3740 ==
+* Parameters: <code>width=16 poly=0x1021 init=0xffff refin=false refout=false xorout=0x0000 check=0x29b1 residue=0x0000 name="CRC-16/IBM-3740"</code><ref>http://reveng.sourceforge.net/crc-catalogue/16.htm#crc.cat-bits.16</code>
+* detects all odd bit errors, burst errors up to 16 bit and 2 bit errors up to 4 KB<ref>https://users.ece.cmu.edu/~koopman/crc/crc16.html</ref><ref>https://en.wikipedia.org/wiki/Mathematics_of_cyclic_redundancy_checks#Error_detection_strength</ref>
+
+== References ==
+<references />
