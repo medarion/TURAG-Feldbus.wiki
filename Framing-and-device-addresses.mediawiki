@@ -53,21 +53,21 @@ The address is the first byte of every packet. It allows a maximum of 127 device
 The master sends a packet of the following content on the bus:
 {| class="wikitable"
 |-
-| Slave address  || 1 (2) Byte  
+| Slave address  || 1 Byte  
 |-
 | data (optional)             || n Bytes  
 |-
-| checksum || 1 Byte  
+| checksum || 1 or 2 Bytes  
 |}
  
 The addressed slave responds with a package:
 {| class="wikitable"
 |-
-| slave address + 0x80 (0x8000) || 1 (2) Byte   
+| slave address + 0x80 || 1 Byte   
 |-
 | data (optional)            ||  n Bytes  
 |-
-| checksum || 1 Byte   
+| checksum || 1 or 2 Bytes
 |}
 
 
