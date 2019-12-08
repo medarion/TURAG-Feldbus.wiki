@@ -29,7 +29,7 @@
 A consequence of the above rules is that the master must always ensure that between two successive transfers in which more than one slave is involved, a minimum time interval of 1.5 byte times is maintained. This is the case, if
 * slave A sends a response packet and the master sends a new packet to slave B or if
 * the master has sent a broadcast. In this case, attention must be paid to the minimum delay before each new packet. Practically the master must wait longer than that to account for processing time in the slaves. 
-Otherwise a slave device could interpret the response of different slave or a braodcast and the following packet as one single packet, resulting in a checksum error. On the other hand this means the master does not have to wait between successive transmission with the same slave device.
+Otherwise a slave device could interpret the response of different slave or a broadcast and the following packet as one single packet, resulting in a checksum error. On the other hand this means the master does not have to wait between successive transmission with the same slave device.
 
 The above mentioned maximus response time is not specified, but should be appropriately selected depending on the capabilities of the slave devices, which should hint their typical response times in their documentation. 
 If a slave device starts complex operations upon receiving a command and needs to return a result, an asynchronous approach might be the better choice, meaning the first request starts the operation, indicating the successful start in the response. The master can subsequently poll for its completion with a status command.
