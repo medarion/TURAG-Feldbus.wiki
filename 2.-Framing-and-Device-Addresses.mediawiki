@@ -49,7 +49,7 @@ The address is the first byte of every packet. It allows a maximum of 127 device
 |}
 
 
-== Sequence of a standard data transmission ==
+== Sequence of a data transmission ==
 The master sends a packet of the following content on the bus:
 {| class="wikitable"
 |-
@@ -66,18 +66,6 @@ The addressed slave responds with a package:
 | slave address + 0x80 || 1 Byte   
 |-
 | data (optional)            ||  n Bytes  
-|-
-| checksum || 1 or 2 Bytes
-|}
-
-
-== Sequence of a broadcast transmission ==
-The master sends a package with the following contents:
-{| class="wikitable"
-|-
-| broadcast address = 0 || 1 Byte   
-|-
-| data (optional)    || n Bytes  
 |-
 | checksum || 1 or 2 Bytes
 |}
