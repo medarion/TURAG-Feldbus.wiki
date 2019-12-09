@@ -1,15 +1,6 @@
-== TODO ==
-* separate address space for each protocol?
-** makes smallest packet 3 bytes
-** solves problem of how to define broadcast ID because protocol ID precedes every packet
-** 1 byte more or less is not a big deal
-** how to implement switching between protocol processors?
-** compatability to legacy protocols!!!!!!
-** device info --> new command
-* Currently no benefits, but a lot of work --> not doing it
-** Keep path open for later addition
 
-=== Reserved packages ===
+
+== Reserved packages ==
 Packages specified here must be supported by all devices, as long as they have a meaning (that is, not listed as reserved in the list).
 
 {| class = "wikitable"
@@ -41,7 +32,7 @@ Packages specified here must be supported by all devices, as long as they have a
 | 0x00 * || all other packages with leading 0x00 are reserved
 |}
 
-==== Device-Info ====
+=== Device-Info ===
 When sending a packet whose single data byte contains // 0x00 //, the device outputs a device information record.
 {| class="wikitable"
 |-
@@ -64,14 +55,14 @@ When sending a packet whose single data byte contains // 0x00 //, the device out
 | 9-10 || frequency of uptime counter in Hz (0 indicates that the feature is not available) 
 |}
 
-==== Uptime-Counting ====
+=== Uptime-Counting ===
 It can sometimes be helpful for diagnostic purposes to know how long a device is already running. Therefore, the base protocol offers a command to read an uptime counter. The uptime can be calculated with the uptime frequency from the device info. If the device does not support this feature, the uptime frequency must be 0.
 
-==== Package statistics ====
+=== Package statistics ===
 For diagnostic purposes, the slave can request information about the number of correctly transmitted packets and incorrect transmissions. To save memory, this feature can also be disabled. Bit 7 in byte 2 of the device info indicates whether the device provides the package statistics or not.
 
 
-=== Reserved brodcasts ===
+== Reserved brodcasts ==
 Broadcast address = 0 and matching checksum are not specified in the table.
 
 Broadcasts specified here must be supported by all devices as long as they have a meaning (not just reserved).
@@ -91,17 +82,17 @@ Broadcasts specified here must be supported by all devices as long as they have 
 | 0x00 || 0x02 || reserved 
 |}
 
-=== device type IDs ===
+== device type IDs ==
 The type of a device can be determined precisely over three hierarchy levels:
 
 TURAG Fieldbus Device -> Application / Device Protocol -> Device Type ID
 
 Since it makes no sense to define a new application protocol for each possible device, while still requiring a different implementation for each device type, there is the device type ID. As a result, device types can be uniquely identified, e.g. automatic selection of the appropriate interface class by factory methods and the like allows.
 
-=== Error conditions ===
+== Error conditions ==
 When communicating between the master and slaves, errors may occur that have a different message for both parties.
 
-==== Master ====
+=== Master ===
 {| class = "wikitable"
 | -
 | No answer || The slave has returned nothing within the allowed response time.
@@ -113,7 +104,7 @@ When communicating between the master and slaves, errors may occur that have a d
 | Transmission error || The master experienced errors while sending the data.
 |}
 
-==== Slave ====
+=== Slave ===
 {| class = "wikitable"
 | -
 | Overflow || If the buffer in the device is insufficient to store the complete packet, it must be discarded. If the packet was actually addressed to the slave, this is counted as an overflow error.
@@ -162,3 +153,15 @@ Most fieldbus devices have a bootloader that allows updating the firmware. This 
 * If the master does not want to upgrade the firmware, he must wait a certain minimum of time before he starts communicating on the bus to make sure all devices have left their bootloader.
 
 These requirements are met by the [[EddyCus Bus Bootloader]] protocol, which also builds on the EddyCus bus protocol. It is implemented by the [[BMaX boot loader]].
+
+
+== Ideas ==
+* separate address space for each protocol?
+** makes smallest packet 3 bytes
+** solves problem of how to define broadcast ID because protocol ID precedes every packet
+** 1 byte more or less is not a big deal
+** how to implement switching between protocol processors?
+** compatability to legacy protocols!!!!!!
+** device info --> new command
+* Currently no benefits, but a lot of work --> not doing it
+** Keep path open for later addition
