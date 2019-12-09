@@ -42,7 +42,11 @@ TURAG-Feldbus specifies a simplified OSI model consisting of three layers.
 |-
 ! ID !! Protocol 
 |-
+| 0x01, 0x02 || reserved
+|-
 | 0x03 || [[ASEB Protocol]]
 |-
 | 0x04 || [[BMaX Protocol]] 
+|-
+| 0x05 || reserved
 |}
