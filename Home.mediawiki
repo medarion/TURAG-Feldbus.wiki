@@ -30,7 +30,7 @@ TURAG-Feldbus specifies a simplified OSI model consisting of three layers.
 |-
 ! Layer !! Description 
 |-
-| Application Layer || [[Basic protocol]], device protocol (see below) 
+| Application Layer || [[4.-Basic Protocol]], device protocol (see below) 
 |-
 | Network and Link Layer || [[2.-Framing and device addresses|Framing and device addresses]] 
 |-
