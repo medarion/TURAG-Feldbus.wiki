@@ -1,4 +1,11 @@
-
+== TODO ==
+* separate address space for each protocol?
+** makes smallest packet 3 bytes
+** solves problem of how to define broadcast ID because protocol ID precedes every packet
+** 1 byte more or less is not a big deal
+** how to implement switching between protocol processors?
+** compatability to legacy protocols!!!!!!
+** device info --> new command
 
 === Reserved packages ===
 Packages specified here must be supported by all devices, as long as they have a meaning (that is, not listed as reserved in the list).
