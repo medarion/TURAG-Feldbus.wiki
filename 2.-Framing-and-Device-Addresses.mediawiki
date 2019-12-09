@@ -49,7 +49,7 @@ The address is the first byte of every packet. It allows a maximum of 127 device
 |}
 
 
-=== Sequence of a standard data transmission ===
+== Sequence of a standard data transmission ==
 The master sends a packet of the following content on the bus:
 {| class="wikitable"
 |-
@@ -71,19 +71,13 @@ The addressed slave responds with a package:
 |}
 
 
-=== Sequence of a broadcast transmission ===
-Application protocols may provide the ability to evaluate broadcast packets.
-
+== Sequence of a broadcast transmission ==
 The master sends a package with the following contents:
 {| class="wikitable"
 |-
-| broadcast address = 0 || 1 (2) Byte   
-|-
-| application protocol ID  || 1 Byte 
+| broadcast address = 0 || 1 Byte   
 |-
 | data (optional)    || n Bytes  
 |-
-| checksum || 1 Byte   
+| checksum || 1 or 2 Bytes
 |}
-
-The application protocol ID is also transmitted in order to only address devices with a specific application protocol with the broadcast. If an application protocol ID of 0 is transmitted, the broadcast is addressed to all slaves. Omitting the application log ID is out of date and should no longer be used.
