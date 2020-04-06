@@ -126,7 +126,7 @@ Device protocols define the exact device behavior based on the basic protocol. P
 [[home|here]]. The following paragraphs conatin design considerations for new device protocols.
 
 === Statelessness of device protocols ===
-The specification of the basic protocol requires the communication between master and slave to be [http://en.wikipedia.org/wiki/statelessness stateless]. There are several reasons for choosing this restriction on design freedom:
+The specification of the basic protocol requires the communication between master and slave to be [https://en.wikipedia.org/wiki/Stateless_protocol stateless]. There are several reasons for choosing this restriction on design freedom:
 * Stateful protocols are more complicated than stateless ones. This applies equally to specification and implementation. The bus devices of the TURAG-Feldbus bus are simple devices. If the device requirements do not allow a stateless protocol, the device is too complex.
 * Stateful protocols make it harder and more difficult to access the bus in the master with multiple independent threads.
 
