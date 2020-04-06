@@ -87,4 +87,4 @@ The device protocol ID makes sure that the same broadcast defined in different d
 
 Slaves do not respond to broadcasts.
 
-Normally implementations should aim to defer packet processing from interrupt to main or thread context. In special cases where fast response times and low jitter are required, device protocols may implement fast broadcasts which should be executed within the interrupt which received the packet. A fast braodcast is transmitted by using 0x80 instead of 0x00 as the first byte of the packet.
+Normally implementations should aim to defer packet processing from interrupt to main or thread context. In special cases where fast response times and low jitter are required, device protocols may implement fast broadcasts which should be executed within the interrupt which received the packet. A fast broadcast is transmitted by using 0x80 instead of 0x00 as the first byte of the packet. Both types of broadcast have separate command spaces.
