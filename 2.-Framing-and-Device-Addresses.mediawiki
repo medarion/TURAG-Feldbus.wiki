@@ -60,7 +60,7 @@ The master sends a packet of the following content on the bus:
 | checksum || 1 or 2 Bytes  
 |}
  
-The addressed slave responds with a package:
+If the slave used the broadcast address, the data transmission is finished at this point. Otherwise the addressed slave responds with a package:
 {| class="wikitable"
 |-
 | slave address + 0x80 || 1 Byte   
