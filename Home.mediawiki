@@ -14,7 +14,7 @@ The focus of the protocol is on smaller devices that can do with a simple, state
 |-
 | mode || Single-Master 
 |-
-| number of devices || max. 127, exactly 1 Master 
+| number of devices || 1 - 127 devices, exactly 1 Master 
 |-
 | max. packet size || variable           
 |-
