@@ -1,5 +1,19 @@
-== Reserved packages ==
-Packages specified here must be supported by all devices, as long as they have a meaning (that is, not listed as reserved in the list).
+The basic protocol must be implemented by all devices and reserves all packets whose first data byte equals zero for internal use. It provides basic functionality including
+* device discovery
+* querying of device information
+* status reporting
+
+All following packet descriptions cover only the data part of the packet and exclude the first byte (address) and the checksum.
+
+== Device IDs ==
+Devices identify themselves using two IDs:
+* device protocol ID: defines the device protocol implemented by the device
+* device type ID: specifies the particular type of a device within the device protocol
+
+By means of the two IDs 16384 different kinds of devices can be specified using only the facilities of the basic protocol, enabling a quick distinction when discovering available devices on the bus. The can be read from the device info packet.
+
+== Reserved packets ==
+Packets specified here must be supported by all devices. Reserved packets must not be used by device protocols.
 
 {| class = "wikitable"
 |-
@@ -7,40 +21,40 @@ Packages specified here must be supported by all devices, as long as they have a
 |-
 | - || Availability Request ("Ping Package"): The slave responds with an empty packet to indicate its readiness
 |-
-| 0x00 || [[# Device Info | Device Info command]]
+| 0x00 || Output of [[# Device Info | Device Info packet]]
 |-
-| 0x00 0x00 || Outputting the device name (without '\ 0'-sign)
+| 0x00&nbsp;0x00 || Output of the device name (without '\0' character)
 |-
-| 0x00 0x01 || Uptime counter output (uint32_t value undefined if feature not available)
+| 0x00&nbsp;0x01 || Uptime counter output (uint32_t value; undefined if feature not available)
 |-
-| 0x00 0x02 || Output of the version info string (without '\ 0'-character)
+| 0x00&nbsp;0x02 || Output of the version info string (without '\0' character)
 |-
-| 0x00 0x03 || Output of the number of correctly received packets (uint32_t)
+| 0x00&nbsp;0x03 || Output of the number of correctly received packets (uint32_t)
 |-
-| 0x00 0x04 || Output of the number of buffer overflows (uint32_t)
+| 0x00&nbsp;0x04 || Output of the number of buffer overflows (uint32_t)
 |-
-| 0x00 0x05 || Output of the number of lost packets (uint32_t)
+| 0x00&nbsp;0x05 || Output of the number of lost packets (uint32_t)
 |-
-| 0x00 0x06 || Output of the number of checksum errors (uint32_t)
+| 0x00&nbsp;0x06 || Output of the number of checksum errors (uint32_t)
 |-
-| 0x00 0x07 || Output of all four packet numbers in the following order: correct packets, buffer overflows, lost packets, checksum errors (4x uint32_t)
+| 0x00&nbsp;0x07 || Output of all four packet numbers in the following order: correct packets, buffer overflows, lost packets, checksum errors (4x uint32_t)
 |-
-| 0x00 0x08 || Reset all 4 packet numbers (empty packet as answer)
+| 0x00&nbsp;0x08 || Reset all 4 packet numbers (empty packet as answer)
 |-
-| 0x00 * || all other packages with leading 0x00 are reserved
+| 0x00&nbsp;* || all other packages with leading 0x00 are reserved
 |}
 
 === Device-Info ===
-When sending a packet whose single data byte contains // 0x00 //, the device outputs a device information record.
+When sending a packet whose single data byte contains ''0x00'', the device outputs a device information record.
 {| class="wikitable"
 |-
 ! data byte number !! description
 |-
-| 0 || application protocol ID 
+| 0 || device protocol ID 
 |-
-| 1 || [[#Gerätetyp-IDs|Gerätetyp-ID]] 
+| 1 || [[#Gerätetyp-IDs|device type ID]] 
 |-
-| 2 || Bits 0-2:	Checksummen-Typ-ID <br/> Bits 3-6:	reserviert <br/> Bit 7: Verfügbarkeit der Paketstatistiken 
+| 2 || Bits 0-2: checksum type ID<br/>Bits 3-6: reserved<br/>Bit 7: availability of packet statistics 
 |-
 | 3-4 || input buffer size
 |-
@@ -54,81 +68,62 @@ When sending a packet whose single data byte contains // 0x00 //, the device out
 |}
 
 === Uptime-Counting ===
-It can sometimes be helpful for diagnostic purposes to know how long a device is already running. Therefore, the base protocol offers a command to read an uptime counter. The uptime can be calculated with the uptime frequency from the device info. If the device does not support this feature, the uptime frequency must be 0.
+It can sometimes be helpful for diagnostic purposes to know how long a device is already running. Therefore, the basic protocol offers a command to read an uptime counter. The uptime can be calculated with the uptime frequency from the device info. If the device does not support this feature, the uptime frequency must be 0.
 
-=== Package statistics ===
-For diagnostic purposes, the slave can request information about the number of correctly transmitted packets and incorrect transmissions. To save memory, this feature can also be disabled. Bit 7 in byte 2 of the device info indicates whether the device provides the package statistics or not.
+=== Packet statistics ===
+For diagnostic purposes, the slave can request information about the number of correctly transmitted packets and incorrect transmissions. To save memory, this feature can also be disabled. Bit 7 in byte 2 of the device info indicates whether the device provides the packet statistics or not.
 
 
-== Reserved brodcasts ==
+== Reserved broadcasts ==
 Broadcast address = 0 and matching checksum are not specified in the table.
 
-Broadcasts specified here must be supported by all devices as long as they have a meaning (not just reserved).
+Broadcasts specified here must be supported by all devices. Reserved broadcasts must not be used by device protocols.
 
 {| class="wikitable"
 |-
-! application protocol ID !! data !! description
+! device protocol ID !! data !! description
 |-
-| - || - || reserved 
+| - || - || the broadcast without device protocol ID and data is reserved
 |-
-| 0x00 || - || reserved 
+| 0x00 ||&nbsp;*&nbsp;|| all broadcasts with device protocol ID 0x00 are reserved
 |}
 
-== device type IDs ==
-The type of a device can be determined precisely over three hierarchy levels:
-
-TURAG Fieldbus Device -> Application / Device Protocol -> Device Type ID
-
-Since it makes no sense to define a new application protocol for each possible device, while still requiring a different implementation for each device type, there is the device type ID. As a result, device types can be uniquely identified, e.g. automatic selection of the appropriate interface class by factory methods and the like allows.
+The same applies to fast interrupts using a broadcast ID of 0x80.
 
 == Error conditions ==
-When communicating between the master and slaves, errors may occur that have a different message for both parties.
+When communicating between the master and slaves, errors may occur which look differently from master or slave.
 
 === Master ===
-{| class = "wikitable"
-| -
+{| class="wikitable"
+|-
 | No answer || The slave has returned nothing within the allowed response time.
-| -
-| Missing data || The slave has sent back too short a packet within the response time.
-| -
-| Checksum error
-| -
+|-
+| Missing data || The slave has sent back too few data within the response time.
+|-
+| Checksum error || The received data contained errors.
+|-
 | Transmission error || The master experienced errors while sending the data.
 |}
 
 === Slave ===
-{| class = "wikitable"
-| -
+{| class="wikitable"
+|-
 | Overflow || If the buffer in the device is insufficient to store the complete packet, it must be discarded. If the packet was actually addressed to the slave, this is counted as an overflow error.
-| -
+|-
 | Lost packages || This error indicates that an already received but not yet processed packet had to be discarded because a new packet is already arriving.
-| -
-| Checksum error
+|-
+| Checksum error || The packet received from the master contained errors.
 |}
 
 The sum of these three errors + the number of correctly received packets results in the sum of all packets directed to the slave incl. Broadcasts.
 
 Lost packets can usually only occur in two scenarios:
 * Immediately after sending a broadcast, the master sends any other packet.
-* A received packet is not processed or the processing lasts so long that the master detects an exceeding of the response time and sends a new packet.
+* A received packet is not processed or the processing takes so long that the master interprets it as lost and sends the next packet.
 
-== Application protocols ==
+== Device protocols ==
 Application protocols define the exact device behavior based on the basic protocol. The instruction specifications, unless otherwise stated, refer to the data portion of packets and the fact that packets begin with an address and complete with a checksum is implicitly assumed.
 
-{| class="wikitable"
-|-
-! protocol ID !! name of application protocol 
-|-
-| 0x01 - 0x02 || reserved
-|-
-| 0x03 || [[Feldbus-Bus-IO-Board]]
-|-
-| 0x04 || [[Feldbus-Bus-Bootloader]] 
-|-
-| 0x05 - 0x3F || reserviert
-|-
-| 0x40 || [[EddyCus-Bus-Muxer]]
-|}
 
 == Statelessness of application logs ==
 The specification of the base protocol requires that the communication between slave and master [http://en.wikipedia.org/wiki/statelessness stateless] should occur. There are several reasons for choosing this restriction on design freedom:
