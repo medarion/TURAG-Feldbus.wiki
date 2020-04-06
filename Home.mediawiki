@@ -38,15 +38,17 @@ TURAG-Feldbus specifies a simplified OSI model consisting of three layers.
 |}
 
 == Device protocols ==
+The following table lists pre-defined device protocols which cover common communication needs.
+
 {| class="wikitable"
 |-
-! ID !! Protocol 
+! ID !! protocol name !! description
 |-
 | 0x01, 0x02 || reserved
 |-
-| 0x03 || [[ASEB Protocol]]
+| 0x03 || [[ASEB Protocol]] || simple IO protocol supporting binary and 16 bit analog in-/outputs 
 |-
-| 0x04 || [[BMaX Protocol]] 
+| 0x04 || [[BMaX Protocol]] || bootloader protocol
 |-
 | 0x05 || reserved
 |}
