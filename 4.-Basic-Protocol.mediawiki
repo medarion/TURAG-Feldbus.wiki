@@ -122,24 +122,24 @@ Lost packets can usually only occur in two scenarios:
 * A received packet is not processed or the processing takes so long that the master interprets it as lost and sends the next packet.
 
 == Device protocols ==
-Application protocols define the exact device behavior based on the basic protocol. The instruction specifications, unless otherwise stated, refer to the data portion of packets and the fact that packets begin with an address and complete with a checksum is implicitly assumed.
+Device protocols define the exact device behavior based on the basic protocol. Pre-defined device protocols are listed 
+[[home|here]]. The following paragraphs conatin design considerations for new device protocols.
 
-
-== Statelessness of application logs ==
-The specification of the base protocol requires that the communication between slave and master [http://en.wikipedia.org/wiki/statelessness stateless] should occur. There are several reasons for choosing this restriction on design freedom:
-* Stateful protocols are more complicated and expensive than stateless ones. This applies equally to specification and implementation. The bus devices of the EddyCus bus are simple devices. If the device requirements do not allow a stateless protocol, the device is too complex.
+=== Statelessness of device protocols ===
+The specification of the basic protocol requires the communication between master and slave to be [http://en.wikipedia.org/wiki/statelessness stateless]. There are several reasons for choosing this restriction on design freedom:
+* Stateful protocols are more complicated than stateless ones. This applies equally to specification and implementation. The bus devices of the TURAG-Feldbus bus are simple devices. If the device requirements do not allow a stateless protocol, the device is too complex.
 * Stateful protocols make it harder and more difficult to access the bus in the master with multiple independent threads.
 
-Although the support of multiple threads is mentioned as a reason to limit the protocol, this should not amount to a recommendation to simultaneously access the bus from multiple threads. In the interests of the simplest possible system, if possible only one thread should be used.
+Although the support of multiple threads is mentioned as a reason to limit the protocol, this should not be seen as a recommendation to simultaneously access the bus from multiple threads. In the interest of a simple system, only one thread should be used.
 
-== External programming of slaves via the bus ==
-Most fieldbus devices have a bootloader that allows updating the firmware. This is active before the start of the actual program. This works as follows:
+=== External programming of slaves via the bus ===
+Most TURAG-Feldbus devices have a bootloader that allows updating the firmware. It is active before the start of the actual program. This works as follows:
 * After starting the device, the bootloader will be active for a certain time.
-* During this time, the master can arrange for all devices on the bus to remain in the bootloader.
-* Devices without boot loader have to check after start for a certain time, if there is bus communication and if so, stop their operation.
+* During this time, the master can ask all devices on the bus to remain in the bootloader.
+* Devices without a bootloader have to check after powerup for a certain time, if there is bus communication and if so, stop their operation.
 * If the master does not want to upgrade the firmware, he must wait a certain minimum of time before he starts communicating on the bus to make sure all devices have left their bootloader.
 
-These requirements are met by the [[EddyCus Bus Bootloader]] protocol, which also builds on the EddyCus bus protocol. It is implemented by the [[BMaX boot loader]].
+These requirements are met by the [[BMaX Protocol]], which also builds on the TURAG-Feldbus protocol. It is implemented by the [[BMaX boot loader]].
 
 
 == Ideas ==
