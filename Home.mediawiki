@@ -10,15 +10,15 @@ The focus of the protocol is on smaller devices that can do with a simple, state
 |-
 ! Attribute !! Description
 |-
-| elektr. Grundlage || RS-485 
+| elektrical basis || RS-485 
 |-
 | mode || Single-Master 
 |-
-| number of devices || max. 127 (32767) Slaves, genau 1 Master 
+| number of devices || max. 127, exactly 1 Master 
 |-
-| max. packet size || variabel            
+| max. packet size || variable           
 |-
-| baud rate || variabel 
+| baud rate || variable
 |-
 | byte order || [https://en.wikipedia.org/wiki/Endianness Little-Endian]
 |}
