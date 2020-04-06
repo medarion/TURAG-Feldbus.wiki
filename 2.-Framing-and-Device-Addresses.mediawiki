@@ -43,7 +43,7 @@ The address is the first byte of every packet. It allows a maximum of 127 device
 |-
 | 0x01 ... 0x7F   || valid slave adresses                      
 |-
-| 0x80              || invalid                                       
+| 0x80              || Fast broadcast addressed to all slaves.
 |-
 | 0x81 ... 0xFF   || mater address with coded address of origin  
 |}
@@ -90,9 +90,7 @@ Slaves do not respond to broadcasts.
 Normally implementations should aim to defer packet processing from interrupt to main or thread context. In special cases where fast response times and low jitter are required, device protocols may implement fast broadcasts which should be executed within the interrupt which received the packet:
 {| class="wikitable"
 |-
-| Broadcast address == 0 || 1 Byte  
-|-
-| Fast broadcast specifier == 0 || 1 Byte  
+| Fast broadcast address == 0x80 || 1 Byte  
 |-
 | Device protocol ID || 1 Byte  
 |-
