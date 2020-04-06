@@ -88,7 +88,7 @@ Broadcasts specified here must be supported by all devices. Reserved broadcasts 
 | 0x00 ||&nbsp;*&nbsp;|| all broadcasts with device protocol ID 0x00 are reserved
 |}
 
-The same applies to fast interrupts using a broadcast ID of 0x80.
+The same applies to fast broadcasts using a broadcast ID of 0x80.
 
 == Error conditions ==
 When communicating between the master and slaves, errors may occur which look differently from master or slave.
