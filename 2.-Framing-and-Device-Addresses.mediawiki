@@ -74,7 +74,7 @@ The addressed slave responds with a package:
 The master sends a packet of the following content on the bus:
 {| class="wikitable"
 |-
-| Broadcast address == 0 || 1 Byte  
+| Broadcast address (0x00 or 0x80) || 1 Byte  
 |-
 | Device protocol ID || 1 Byte  
 |-
@@ -84,17 +84,7 @@ The master sends a packet of the following content on the bus:
 |}
 
 The device protocol ID makes sure that the same broadcast defined in different device protocols do not lead to unintended behaviour. 
+
 Slaves do not respond to broadcasts.
 
-== Fast broadcasts == 
-Normally implementations should aim to defer packet processing from interrupt to main or thread context. In special cases where fast response times and low jitter are required, device protocols may implement fast broadcasts which should be executed within the interrupt which received the packet:
-{| class="wikitable"
-|-
-| Fast broadcast address == 0x80 || 1 Byte  
-|-
-| Device protocol ID || 1 Byte  
-|-
-| data (optional)             || n Bytes  
-|-
-| checksum || 1 or 2 Bytes  
-|}
+Normally implementations should aim to defer packet processing from interrupt to main or thread context. In special cases where fast response times and low jitter are required, device protocols may implement fast broadcasts which should be executed within the interrupt which received the packet. A fast braodcast is transmitted by using 0x80 instead of 0x00 as the first byte of the packet.
