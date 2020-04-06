@@ -4,7 +4,7 @@
 * A packet always consists of
 ** one address (1 byte),
 ** any number of data bytes and 
-** a checksum (1 or 2 bytes) (see [[3.-Checksums Checksums]]).
+** a checksum (1 or 2 bytes) (see [[3.-Checksums|Checksums]]).
 * Data bytes are optional: the smallest allowable packet consists of address and checksum.
 
 * Only the master is entitled to initiate data transfers by sending a packet.
