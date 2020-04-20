@@ -16,7 +16,7 @@
 ** the checksum is correct.
 * If condition 1 detects the reception of a packet, but condition 2 or 3 is violated, the packet is discarded.
 
-* Slaves can send only send response packets in reaction to a request packet received from the master.
+* Slaves can only send response packets in reaction to a packet received from the master.
 * The slave is allowed to send its answer in non-continuous chunks.
 * For the master, a response packet is considered received when
 ** the expected number of bytes is available,
@@ -26,10 +26,10 @@
 * The master is not allowed to send a packet until it either received a response packet or the maximum response time is exceeded.
 
 == Timing considerations ==
-A consequence of the above rules is that the master must always ensure that between two successive transfers in which more than one slave is involved, a minimum time interval of 1.5 byte times is maintained. This is the case, if
+One consequence of the above rules is that in most cases the master must ensure that a minimum time interval of 1.5 byte times is observed between two successive transmissions. This is the case, if
 * slave A sends a response packet and the master sends a new packet to slave B or if
-* the master has sent a broadcast. In this case, attention must be paid to the minimum delay before each new packet. Practically the master must wait longer than that to account for processing time in the slaves. 
-Otherwise a slave device could interpret the response of different slave or a broadcast and the following packet as one single packet, resulting in a checksum error. On the other hand this means the master does not have to wait between successive transmission with the same slave device.
+* the master has sent a broadcast (which does not require a response packet). In this case, attention must be paid to the minimum delay before each new packet. Practically the master must wait longer than that to account for processing time in the slaves. 
+Otherwise a slave device could interpret the response of a different slave or a broadcast and the following packet as one single packet, resulting in a checksum error. On the other hand this means the master does not have to wait between successive transmission with the same slave device.
 
 The above mentioned maximus response time is not specified, but should be appropriately selected depending on the capabilities of the slave devices, which should hint their typical response times in their documentation. 
 If a slave device starts complex operations upon receiving a command and needs to return a result, an asynchronous approach might be the better choice, meaning the first request starts the operation, indicating the successful start in the response. The master can subsequently poll for its completion with a status command.
@@ -43,9 +43,7 @@ The address is the first byte of every packet. It allows a maximum of 127 device
 |-
 | 0x01 ... 0x7F   || valid slave adresses                      
 |-
-| 0x80              || Fast broadcast addressed to all slaves.
-|-
-| 0x81 ... 0xFF   || mater address with coded address of origin  
+| 0x80 ... 0xFF   || master address with coded address of origin  
 |}
 
 
@@ -71,12 +69,12 @@ The addressed slave responds with a package:
 |}
 
 == Sequence of a broadcast transmission ==
-The master sends a packet of the following content on the bus:
+The master sends a packet with the following content on the bus:
 {| class="wikitable"
 |-
-| Broadcast address (0x00 or 0x80) || 1 Byte  
+| Broadcast address 0x00 || 1 Byte  
 |-
-| Device protocol ID || 1 Byte  
+| Device protocol ID  + fast broadcast flag || 7 Bit + 1 Bit  
 |-
 | data (optional)             || n Bytes  
 |-
@@ -85,6 +83,14 @@ The master sends a packet of the following content on the bus:
 
 The device protocol ID makes sure that the same broadcast defined in different device protocols do not lead to unintended behaviour. 
 
-Slaves do not respond to broadcasts.
+Normally slaves do not respond to broadcasts. Yet it is allowed to define broadcasts with responses, if measures are taken to prevent bus colissions by appropriate means. A response looks like this:
+{| class="wikitable"
+|-
+| 0x80 || 1 Byte   
+|-
+| data (optional)            ||  n Bytes  
+|-
+| checksum || 1 or 2 Bytes
+|}
 
-Normally implementations should aim to defer packet processing from interrupt to main or thread context. In special cases where fast response times and low jitter are required, device protocols may implement fast broadcasts which should be executed within the interrupt which received the packet. A fast broadcast is transmitted by using 0x80 instead of 0x00 as the first byte of the packet. Both types of broadcast have separate command spaces.
+Normally implementations should aim to defer packet processing from interrupt to main or thread context. In special cases where fast response times and low jitter are required, device protocols may implement fast broadcasts which should be executed within the interrupt which received the packet. A fast broadcast is transmitted by adding 0x80 to the device protocol ID field.
