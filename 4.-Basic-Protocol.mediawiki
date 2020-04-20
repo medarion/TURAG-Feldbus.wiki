@@ -5,8 +5,12 @@ The basic protocol must be implemented by all devices and reserves all packets w
 
 All following packet descriptions cover only the data part of the packet and exclude the first byte (address) and the checksum.
 
+== Device Discovery ==
+
+
+
 == Device IDs ==
-Devices identify themselves using two IDs:
+Different kinds of devices can be distinguished using two IDs:
 * device protocol ID: defines the device protocol implemented by the device; range: 0x01 - 0x7F
 * device type ID: specifies the particular type of a device within the device protocol: 0x00 - 0xFF
 
