@@ -93,4 +93,4 @@ Normally slaves do not respond to broadcasts. Yet it is allowed to define broadc
 | checksum || 1 or 2 Bytes
 |}
 
-Normally implementations should aim to defer packet processing from interrupt to main or thread context. In special cases where fast response times and low jitter are required, device protocols may implement fast broadcasts which should be executed within the interrupt which received the packet. A fast broadcast is transmitted by adding 0x80 to the device protocol ID field.
+Normally implementations should aim to defer packet processing from interrupt to main or thread context. In special cases where fast response times and low jitter are required, device protocols may implement fast broadcasts which should be executed within the interrupt which received the packet. A fast broadcast is transmitted by adding 0x80 to the device protocol ID field. Thus normal and fast broadcasts have separate command spaces.
