@@ -7,10 +7,10 @@ All following packet descriptions cover only the data part of the packet and exc
 
 == Device IDs ==
 Devices identify themselves using two IDs:
-* device protocol ID: defines the device protocol implemented by the device
-* device type ID: specifies the particular type of a device within the device protocol
+* device protocol ID: defines the device protocol implemented by the device; range: 0x01 - 0x7F
+* device type ID: specifies the particular type of a device within the device protocol: 0x00 - 0xFF
 
-By means of the two IDs 16384 different kinds of devices can be specified using only the facilities of the basic protocol, enabling a quick distinction when discovering available devices on the bus. The can be read from the device info packet.
+By means of the two IDs 32512 different kinds of devices can be specified using only the facilities of the basic protocol, enabling a quick distinction when discovering available devices on the bus. They can be read from the device info packet.
 
 == Reserved packets ==
 Packets specified here must be supported by all devices. Reserved packets must not be used by device protocols.
