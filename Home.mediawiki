@@ -24,18 +24,10 @@ The focus of the protocol is on smaller devices that can do with a simple, state
 |}
 
 == Protocol layers ==
-TURAG-Feldbus specifies a simplified OSI model consisting of three layers.
+* [[1.-Electrical requirements|Electrical requirements]] 
+* [[2.-Framing and device addresses|Framing and device addresses]] 
+* [[4.-Basic Protocol|Basic Protocol]]
 
-{| class="wikitable"
-|-
-! Layer !! Description 
-|-
-| Application Layer || [[4.-Basic Protocol|Basic Protocol]], device protocol (see below) 
-|-
-| Network and Link Layer || [[2.-Framing and device addresses|Framing and device addresses]] 
-|-
-| Physical Layer || [[1.-Electrical requirements|Electrical requirements]] 
-|}
 
 == Device protocols ==
 The following table lists pre-defined device protocols which cover common communication needs.
